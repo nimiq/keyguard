@@ -60,6 +60,6 @@
     "karma-jasmine": "^1.1.2",
     "terser": "^5.51.3",
     "tsc-watch": "^1.0.22",
-    "typescript": "5.4"
+    "typescript": "6.0"
   }
 }
