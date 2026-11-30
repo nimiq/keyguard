@@ -83,9 +83,17 @@ class SwapIFrameApi extends BitcoinRequestParserMixin(RequestParser) { // eslint
         if (storedRawRequest.fund.type === 'BTC') {
             // Plainify BTC input script buffers
             for (let i = 0; i < storedRawRequest.fund.inputs.length; i++) {
-                storedRawRequest.fund.inputs[i].witnessUtxo.script = Nimiq.BufferUtils.fromHex(
-                    storedRawRequest.fund.inputs[i].witnessUtxo.script,
-                );
+                const script = storedRawRequest.fund.inputs[i].witnessUtxo.script;
+                if (typeof script === 'string') {
+                    storedRawRequest.fund.inputs[i].witnessUtxo.script = Nimiq.BufferUtils.fromHex(script);
+                } else if (script && script.type === 'Buffer' && Array.isArray(script.data)) {
+                    // Swaps stored by Keyguard versions with bitcoinjs-lib 5, where the script was a Buffer, which
+                    // JSON.stringify serializes via Buffer#toJSON before the replacer in SignSwap runs. Only needed
+                    // for swaps confirmed before and signed after the upgrade was deployed, so can be removed later.
+                    storedRawRequest.fund.inputs[i].witnessUtxo.script = new Uint8Array(script.data);
+                } else {
+                    throw new Error('Invalid BTC input script stored in SessionStorage');
+                }
             }
         }
         if (storedRawRequest.redeem.type === 'NIM') {
