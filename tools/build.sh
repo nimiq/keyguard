@@ -124,23 +124,25 @@ fi
 output "🧐  Validating Nimiq PoS files integrity"
 
 nimiq_pos_hashsums="\
-49bf18fbd44ca9b3bf8b331508f92d2fe48087a27c7d0034120fc7fc0d383951  node_modules/@nimiq/core/launcher/browser/client-proxy.mjs
-955cceee2e144efe114fec23ae202e010dae6edd12ef802d0d239fb36fdf537f  node_modules/@nimiq/core/launcher/browser/cryptoutils-worker-proxy.mjs
+e44acc2c5d847546675c67f3b5562691d4820adee0f06d7e231257954752b1a4  node_modules/@nimiq/core/launcher/browser/chunk-IXRWLLXI.mjs
+9b9051cc0b3ce93de76f5d3c2e7e058ccddc9b9fa7eec81cecb3a27bfe2a2c4d  node_modules/@nimiq/core/launcher/browser/client-proxy.mjs
+eed13c4b0e51da99a94c1de7b7fb8478101b58a769c2c761d958ab6d5a28bdcb  node_modules/@nimiq/core/launcher/browser/cryptoutils-worker-proxy.mjs
 f26f70a14ee0ffa85261500dd786f51aa6051e523c9a4627ab8ba064ff8934dc  node_modules/@nimiq/core/launcher/browser/transfer-handlers.mjs
-f00e4c72cdbc653dfcc426c80337c0555f0b94b8883bd791b324aa95edfd498a  node_modules/@nimiq/core/lib/web/index.mjs
+e28ca266979efbd783e083c3c8b093bb9118005ab67e54255302fa023476a171  node_modules/@nimiq/core/launcher/browser/worker-utils.mjs
+a8b9a0a648190ed0fa91031590be511a6f16f4fc4be3cb065f8ba7bdcff4f251  node_modules/@nimiq/core/lib/web/index.mjs
 0ec8db9acefe632eb46205a9cd7de4351bafb83fad792508b0f61449ccf9f4ec  node_modules/@nimiq/core/web/comlink.min.js
 64a91ba6922851ba36ba21944bcc6a14e8a57f805203fa92925190175a882297  node_modules/@nimiq/core/web/comlink.min.js.map
 7b8c1509c4e7ec89948110c9f459409d381d1ee92b0a0d30bf112a568a8fc7a6  node_modules/@nimiq/core/web/comlink.min.mjs
 e8d70f535e0d6d1bca2dfb7a8afb96b068f87c1e0b44d864e0b54d8ec4589173  node_modules/@nimiq/core/web/comlink.min.mjs.map
 dd9833c434200f9338f01eac7e5462dfa146b235bc0ab57ed846bf076f6c5cd3  node_modules/@nimiq/core/web/crypto.js
-039dd72df2fad8e5c79882c40e9192f9031706fdcdcf2a7cf45eb2d8b27d5db9  node_modules/@nimiq/core/web/crypto-wasm/index_bg.wasm
-72736f3719bf48e908665b1c53552355710351bd2ab4fa631ab90e633a489e7f  node_modules/@nimiq/core/web/crypto-wasm/index.js
+7d2e3bd26a5e96769b8602ee64af2f345edac84c1cff68320b195e17fdb2e97a  node_modules/@nimiq/core/web/crypto-wasm/index_bg.wasm
+450ecba14c98e0bb8dcd63ef12c7ce31a44891560463b66879d9bc75a9f1635c  node_modules/@nimiq/core/web/crypto-wasm/index.js
 7a48cc3f66857626c3c175ba6688bd1cfd54abdfffe90388fa291494b9e1a261  node_modules/@nimiq/core/web/index.js
-76031faeef5e596d6f974e8fd3c061db1a6d031b56ceb43edd48e87cc0f68bb2  node_modules/@nimiq/core/web/main-wasm/index_bg.wasm
-57277d610ca35760d586c2bfe945314280617c6dcccc003448b3fd61b266b260  node_modules/@nimiq/core/web/main-wasm/index.js
+69676f4dee996433abe8e683fe61765a0dae053279492c5d63281dbc4cd435a6  node_modules/@nimiq/core/web/main-wasm/index_bg.wasm
+02b9a09a77b7056d2c57f4e88905f71e764f01ee31f030dda6e45b8c2de25433  node_modules/@nimiq/core/web/main-wasm/index.js
 0436d25dd54159b106c7d2f5f37d1710fd029dca60a067898a20a89218a74d1c  node_modules/@nimiq/core/web/worker.js
-3b425e8c399cd4a5617cd3a6c243d4fc85ac285f382eb00e62d47182e4e64c0a  node_modules/@nimiq/core/web/worker-wasm/index_bg.wasm
-5083ae9f0ef3b7eb445a0499714cbdce641144f8ee262c6d32d7230863b7a2fe  node_modules/@nimiq/core/web/worker-wasm/index.js"
+40296b6e4292ce9013fb8529e86a0626f3986b0665f628deccaddb461d7964c5  node_modules/@nimiq/core/web/worker-wasm/index_bg.wasm
+5da36445b74ce820912489a60bbe54147af5a02d1f0712a3eee3db9cae492b87  node_modules/@nimiq/core/web/worker-wasm/index.js"
 if ! echo "$nimiq_pos_hashsums" | ${SHA256SUM} --check --strict -; then
     output "💥  Nimiq PoS file integrity check failed!"
     exit 1;
@@ -149,8 +151,8 @@ fi
 # Before writing any files, verify integrity of Bitcoin lib
 output "🧐  Validating BitcoinJS file integrity"
 
-# For bitcoinjs-lib v5.2.0 and Buffer v5.6.0
-bitcoinjs_hashsum="fc420bd7e4a9d374b333f12074dac0c121f654012634b42dc986ed13741f2508  src/lib/bitcoin/BitcoinJS.js"
+# For bitcoinjs-lib v7.0.5, bip32 v5.0.1, ecpair v3.0.2 and @bitcoinerlab/secp256k1 v1.2.0, bundled with esbuild v0.28.2
+bitcoinjs_hashsum="5390c385cea59bf2c97ab12460840cbd8aa6366256bf8e1753cb039a8e96aec5  src/lib/bitcoin/BitcoinJS.js"
 if ! echo "$bitcoinjs_hashsum" | ${SHA256SUM} --check --strict -; then
     output "💥  BitcoinJS file integrity check failed!"
     exit 1;
