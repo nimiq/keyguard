@@ -124,9 +124,11 @@ fi
 output "🧐  Validating Nimiq PoS files integrity"
 
 nimiq_pos_hashsums="\
+e44acc2c5d847546675c67f3b5562691d4820adee0f06d7e231257954752b1a4  node_modules/@nimiq/core/launcher/browser/chunk-IXRWLLXI.mjs
 9b9051cc0b3ce93de76f5d3c2e7e058ccddc9b9fa7eec81cecb3a27bfe2a2c4d  node_modules/@nimiq/core/launcher/browser/client-proxy.mjs
 eed13c4b0e51da99a94c1de7b7fb8478101b58a769c2c761d958ab6d5a28bdcb  node_modules/@nimiq/core/launcher/browser/cryptoutils-worker-proxy.mjs
 f26f70a14ee0ffa85261500dd786f51aa6051e523c9a4627ab8ba064ff8934dc  node_modules/@nimiq/core/launcher/browser/transfer-handlers.mjs
+e28ca266979efbd783e083c3c8b093bb9118005ab67e54255302fa023476a171  node_modules/@nimiq/core/launcher/browser/worker-utils.mjs
 a8b9a0a648190ed0fa91031590be511a6f16f4fc4be3cb065f8ba7bdcff4f251  node_modules/@nimiq/core/lib/web/index.mjs
 0ec8db9acefe632eb46205a9cd7de4351bafb83fad792508b0f61449ccf9f4ec  node_modules/@nimiq/core/web/comlink.min.js
 64a91ba6922851ba36ba21944bcc6a14e8a57f805203fa92925190175a882297  node_modules/@nimiq/core/web/comlink.min.js.map
