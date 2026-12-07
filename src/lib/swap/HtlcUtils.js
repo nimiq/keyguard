@@ -74,9 +74,17 @@ class HtlcUtils { // eslint-disable-line no-unused-vars
         }
 
         // Check timeout
-        // Bitcoin HTLC timeouts are backdated 1 hour, to account for Bitcoin's
-        // minimum age for valid transaction locktimes (6 blocks).
-        const timeoutTimestamp = BitcoinJS.script.number.decode(Nimiq.BufferUtils.fromHex(asm[++i])) + (60 * 60);
+        // Bitcoin HTLC timeouts are backdated 1 hour, to account for Bitcoin's minimum age for valid transaction
+        // locktimes (6 blocks). Read it from chunks directly, because asm generated from the chunks by toASM renders
+        // undefined opcodes as empty strings, which would decode as 0, and small numbers as opcodes like OP_5.
+        const timeout = chunks[++i];
+        if (!(timeout instanceof Uint8Array) || asm[i] !== Nimiq.BufferUtils.toHex(timeout)) throw error;
+        let timeoutTimestamp;
+        try {
+            timeoutTimestamp = BitcoinJS.script.number.decode(timeout) + (60 * 60);
+        } catch (e) {
+            throw error; // Longer than 4 bytes or not minimally encoded
+        }
         // OP_CHECKLOCKTIMEVERIFY (0xb1) is a soft-fork redefinition of OP_NOP2, the name that toASM uses for it
         // since bitcoinjs-lib v7. Accept both names to not depend on how toASM resolves this alias.
         const checkLockTimeVerify = asm[++i];

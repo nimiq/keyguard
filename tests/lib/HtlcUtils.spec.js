@@ -45,4 +45,30 @@ describe('HtlcUtils', () => {
             expect(decoded).toEqual(vector.result);
         }
     });
+
+    it('rejects BTC HTLC scripts with an invalid timeout', () => {
+        // The script with branches verified together at the end from 'can decode BTC HTLC script', split around its
+        // timeout push 043461be5f.
+        const scriptStart = '6382012088a82068758b83edce6f565f94e28aab7d7791d883ae24bc3413c2cd84798dc6455d958876a914'
+            + 'd40596b18ac54fed16f6534a0bdb41c66ee7563b67';
+        const scriptEnd = 'b17576a91456b09849ad408957231d6c734d4778e5f62a288f6888ac';
+        const validScript = Nimiq.BufferUtils.fromHex(`${scriptStart}043461be5f${scriptEnd}`);
+        expect(HtlcUtils.decodeBtcHtlcScript(validScript).timeoutTimestamp).toBe(1606315844);
+
+        const invalidTimeouts = [
+            '', // missing
+            '00', // OP_0
+            '55', // OP_5
+            '0105', // 1-byte push of 5, which decompiles to OP_5
+            '4f', // OP_1NEGATE
+            'bb', // undefined opcode, which toASM renders as an empty string
+            '0100', // not minimally encoded
+            '050000000001', // longer than 4 bytes
+        ];
+        for (const timeout of invalidTimeouts) {
+            const script = Nimiq.BufferUtils.fromHex(`${scriptStart}${timeout}${scriptEnd}`);
+            expect(() => HtlcUtils.decodeBtcHtlcScript(script))
+                .toThrowError(Errors.InvalidRequestError, 'Invalid BTC HTLC script');
+        }
+    });
 });
