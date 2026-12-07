@@ -1,12 +1,39 @@
 /* global Nimiq */
 /* global BitcoinKey */
 /* global BitcoinConstants */
+/* global CONFIG */
 /* global Dummy */
 
 describe('BitcoinKey', () => {
     it('can split prefix from suffixes correctly', () => {
         const paths = ['m/0/0', 'm/0/1'];
         expect(BitcoinUtils.pathsToPrefixAndSuffixes(paths)).toEqual({prefix: 'm/0', suffixes: ['0', '1']});
+    });
+
+    it('accepts only P2PKH, P2SH, P2WPKH and P2WSH addresses', () => {
+        const network = CONFIG.BTC_NETWORK;
+        CONFIG.BTC_NETWORK = BitcoinConstants.NETWORK.MAIN;
+        try {
+            const supported = [
+                // P2PKH and P2SH from the Bitcoin wiki
+                '1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2',
+                '3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy',
+                // P2WPKH and P2WSH from BIP173
+                'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
+                'bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3',
+            ];
+            const unsupported = [
+                // Taproot and witness version 2 from BIP350: bitcoinjs-lib 7 decodes them, the Keyguard refuses them
+                'bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0',
+                'bc1zw508d6qejxtdg4y5r3zarvaryvaxxpcs',
+                // Witness version 0 with a 16-byte program, from BIP173
+                'BC1QR508D6QEJXTDG4Y5R3ZARVARYV98GJ9P',
+            ];
+            expect(supported.filter(address => !BitcoinUtils.validateAddress(address))).toEqual([]);
+            expect(unsupported.filter(address => BitcoinUtils.validateAddress(address))).toEqual([]);
+        } finally {
+            CONFIG.BTC_NETWORK = network;
+        }
     });
 
     it('can derive addresses (BIP49)', () => {

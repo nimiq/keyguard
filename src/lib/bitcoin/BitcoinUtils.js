@@ -95,7 +95,12 @@ class BitcoinUtils { // eslint-disable-line no-unused-vars
 
         try {
             const parsedAddress = BitcoinJS.address.fromBech32(address);
-            return BitcoinConstants.BIP84_ADDRESS_PREFIX[CONFIG.BTC_NETWORK] === parsedAddress.prefix;
+            // The Keyguard only supports witness version 0 with a 20- or 32-byte program (P2WPKH or P2WSH), no Taproot
+            // (version 1), which fails after the password without an ECC library, and future SegWit versions (2 to 16),
+            // whose outputs currently anyone could spend.
+            return BitcoinConstants.BIP84_ADDRESS_PREFIX[CONFIG.BTC_NETWORK] === parsedAddress.prefix
+                && parsedAddress.version === 0
+                && (parsedAddress.data.length === 20 || parsedAddress.data.length === 32);
         } catch (error) {
             return false;
         }
