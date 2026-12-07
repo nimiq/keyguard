@@ -167,6 +167,17 @@ if ! echo "$ethersjs_hashsum" | ${SHA256SUM} --check --strict -; then
     exit 1;
 fi
 
+# Before writing any files, verify integrity of Nimiq Style files
+output "🧐  Validating Nimiq Style files integrity"
+
+nimiq_style_hashsums="\
+fb1a6d0cd426401d8ac5f285de2c4de160f9d37767def9374f3383a6d26016a8  node_modules/@nimiq/style/nimiq-style.icons.svg
+1ff6629eff3e0548944aae6f0523f564f878e0ddb41dd4bca3d30c71fb62f897  node_modules/@nimiq/style/nimiq-style.min.css"
+if ! echo "$nimiq_style_hashsums" | ${SHA256SUM} --check --strict -; then
+    output "💥  Nimiq Style file integrity check failed!"
+    exit 1;
+fi
+
 # cleanup
 output "💣  Clearing dist directory"
 rm -rf dist
