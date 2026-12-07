@@ -210,7 +210,10 @@ for DIR in src/request/*/ ; do
     # get all local js files included in request's index.html, which are not in a bundle and not marked as manual
     LIST_JS="$(grep '<script' $DIR/index.html | grep -v 'bundle-' | grep -v -E 'manual' | cut -d\" -f2)"
 
-    # concat them
+    # concat them after a "use strict" for the whole bundle, because the "use strict" has to be at the top of the file.
+    # A "use strict" in individual files (for example BitcoinJS.js) would not apply anymore after concatenation, if the
+    # file is concatenated in the middle.
+    echo "'use strict';" > dist/request/$REQUEST/$JS_BUNDLE
     for url in $LIST_JS; do
         cat $DIR/$url >> dist/request/$REQUEST/$JS_BUNDLE
     done
@@ -245,8 +248,9 @@ LIST_JS_POLYGON=$(echo $LIST_JS_POLYGON | tr " " "\n" | sort -u)
 # for CSS the order is very important, so sorting is not possible, thus we have to put the list here manually
 LIST_CSS_TOPLEVEL="../../../node_modules/@nimiq/style/nimiq-style.min.css ../../nimiq-style.css ../../common.css ../../components/PasswordInput.css ../../components/PasswordBox.css"
 
-# generate bundle files
+# generate bundle files, each js bundle starting with "use strict" as above
 output "📦  Generating common bundles"
+echo "'use strict';" > dist/request/$JS_COMMON_BUNDLE
 # put constants and config first
 cat src/lib/Constants.js >> dist/request/$JS_COMMON_BUNDLE
 cat src/config/config.$BUILD.js >> dist/request/$JS_COMMON_BUNDLE
@@ -258,6 +262,7 @@ done
 replace_nimiq_import_path dist/request/$JS_COMMON_BUNDLE
 replace_icon_sprite_url dist/request/$JS_COMMON_BUNDLE
 
+echo "'use strict';" > dist/request/$JS_TOPLEVEL_BUNDLE
 for url in $LIST_JS_TOPLEVEL; do
     cat src/request/create/$url >> dist/request/$JS_TOPLEVEL_BUNDLE
 done
@@ -267,10 +272,12 @@ replace_icon_sprite_url dist/request/$JS_TOPLEVEL_BUNDLE
 # drop the sourceMappingURL comments of BitcoinJS.js and ethers.umd.js, because their source maps are not deployed, and
 # their line numbers would also be off due to files concatenated before them.
 
+echo "'use strict';" > dist/request/$JS_BITCOIN_BUNDLE
 for url in $LIST_JS_BITCOIN; do
     sed '/^\/\/# sourceMappingURL=/d' src/request/create/$url >> dist/request/$JS_BITCOIN_BUNDLE
 done
 
+echo "'use strict';" > dist/request/$JS_POLYGON_BUNDLE
 for url in $LIST_JS_POLYGON; do
     sed '/^\/\/# sourceMappingURL=/d' src/request/create/$url >> dist/request/$JS_POLYGON_BUNDLE
 done
