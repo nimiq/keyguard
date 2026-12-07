@@ -74,6 +74,14 @@ function BitcoinRequestParserMixin(clazz) {
                     address: BitcoinJS.address.fromOutputScript(script, BitcoinUtils.Network),
                 };
 
+                // Only P2WPKH and P2WSH (OP_0 <program>) and P2SH-P2WPKH (OP_HASH160 <hash> OP_EQUAL) inputs can be
+                // signed. fromOutputScript also accepts P2PKH and, since bitcoinjs-lib 7, future SegWit versions (OP_2
+                // to OP_16 <program>) and, with an ECC library, Taproot (OP_1). Reject those here, before the user
+                // confirms, not after the password.
+                if (script[0] !== BitcoinJS.script.OPS.OP_0 && script[0] !== BitcoinJS.script.OPS.OP_HASH160) {
+                    throw new Errors.InvalidRequestError(`input[${index}].outputScript: Unsupported script type`);
+                }
+
                 if (BitcoinHTLCInputTypes.includes(parsed.type) && !input.witnessScript) {
                     throw new Errors.InvalidRequestError(`input[${index}].witnessScript is required for HTLC inputs`);
                 }
