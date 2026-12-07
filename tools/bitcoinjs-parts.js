@@ -11,12 +11,32 @@ const { ECPairFactory } = require('ecpair');
 const ecc = require('@bitcoinerlab/secp256k1');
 /* eslint-enable import/no-extraneous-dependencies */
 
+// The factories run a computationally expensive ECC self-test when called, so call them on first use rather than on
+// every page that loads this bundle.
+let bip32;
+let ECPair;
+
 module.exports = {
-    bip32: BIP32Factory(ecc),
+    /** @returns {BIP32API} */
+    get bip32() {
+        if (!bip32) {
+            bip32 = BIP32Factory(ecc);
+        }
+        return bip32;
+    },
     networks,
     payments,
     address,
     script,
     Psbt,
-    ECPair: ECPairFactory(ecc), // Used in swap-iframe to recreate keypairs from stored privatekeys
+    /**
+     * Used in swap-iframe to recreate keypairs from stored privatekeys, and to validate signatures
+     * @returns {ECPairAPI}
+     */
+    get ECPair() {
+        if (!ECPair) {
+            ECPair = ECPairFactory(ecc);
+        }
+        return ECPair;
+    },
 };

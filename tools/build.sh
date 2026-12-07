@@ -152,7 +152,7 @@ fi
 output "🧐  Validating BitcoinJS file integrity"
 
 # For bitcoinjs-lib v7.0.5, bip32 v5.0.1, ecpair v3.0.2 and @bitcoinerlab/secp256k1 v1.2.0, bundled with esbuild v0.28.2
-bitcoinjs_hashsum="5390c385cea59bf2c97ab12460840cbd8aa6366256bf8e1753cb039a8e96aec5  src/lib/bitcoin/BitcoinJS.js"
+bitcoinjs_hashsum="4a9358f6b63a68fe3820095aa54fa69083096b10fd53a3969c3395f7fb98f360  src/lib/bitcoin/BitcoinJS.js"
 if ! echo "$bitcoinjs_hashsum" | ${SHA256SUM} --check --strict -; then
     output "💥  BitcoinJS file integrity check failed!"
     exit 1;
