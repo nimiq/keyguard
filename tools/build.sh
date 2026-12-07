@@ -253,12 +253,15 @@ done
 
 replace_icon_sprite_url dist/request/$JS_TOPLEVEL_BUNDLE
 
+# drop the sourceMappingURL comments of BitcoinJS.js and ethers.umd.js, because their source maps are not deployed, and
+# their line numbers would also be off due to files concatenated before them.
+
 for url in $LIST_JS_BITCOIN; do
-    cat src/request/create/$url >> dist/request/$JS_BITCOIN_BUNDLE
+    sed '/^\/\/# sourceMappingURL=/d' src/request/create/$url >> dist/request/$JS_BITCOIN_BUNDLE
 done
 
 for url in $LIST_JS_POLYGON; do
-    cat src/request/create/$url >> dist/request/$JS_POLYGON_BUNDLE
+    sed '/^\/\/# sourceMappingURL=/d' src/request/create/$url >> dist/request/$JS_POLYGON_BUNDLE
 done
 
 for url in $LIST_CSS_TOPLEVEL; do
