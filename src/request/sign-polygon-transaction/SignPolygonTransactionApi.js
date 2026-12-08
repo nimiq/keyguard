@@ -59,11 +59,11 @@ class SignPolygonTransactionApi extends PolygonRequestParserMixin(TopLevelApi) {
         PolygonGasless.stablecoin(transfer.token);
         PolygonGasless.checkFeeAndRelay(transfer.fee, transfer.relay, 'request');
 
-        if (transfer.from === ethers.constants.AddressZero) {
+        if (transfer.from === ethers.ZeroAddress) {
             throw new Errors.InvalidRequestError('request.from must not be the zero address');
         }
 
-        if (ethers.BigNumber.from(transfer.amount).isZero()) {
+        if (BigInt(transfer.amount) === BigInt(0)) {
             throw new Errors.InvalidRequestError('request.amount must not be zero');
         }
 

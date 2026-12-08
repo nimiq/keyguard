@@ -25,7 +25,7 @@ class PolygonKey { // eslint-disable-line no-unused-vars
 
     /**
      * @param {string} path
-     * @param {ethers.providers.TransactionRequest} transaction
+     * @param {ethers.TransactionRequest} transaction
      * @returns {Promise<string>}
      */
     async sign(path, transaction) {
@@ -43,7 +43,7 @@ class PolygonKey { // eslint-disable-line no-unused-vars
      */
     async signTypedData(path, domain, types, value) {
         const wallet = this.deriveKeyPair(path);
-        return wallet._signTypedData(domain, types, value);
+        return wallet.signTypedData(domain, types, value);
     }
 
     /**
@@ -105,7 +105,7 @@ class PolygonKey { // eslint-disable-line no-unused-vars
             name: 'USDT0', // This is the same for the mainnet token and the mock USDT0 of the Amoy deployment
             version: '1', // This is the same for the mainnet token and the mock USDT0 of the Amoy deployment
             verifyingContract: CONFIG.BRIDGED_USDT_CONTRACT_ADDRESS,
-            salt: ethers.utils.hexZeroPad(ethers.utils.hexlify(CONFIG.POLYGON_CHAIN_ID), 32),
+            salt: ethers.toBeHex(CONFIG.POLYGON_CHAIN_ID, 32),
         };
 
         const types = {
@@ -147,11 +147,11 @@ class PolygonKey { // eslint-disable-line no-unused-vars
 
     /**
      * @param {string} path
-     * @returns {ethers.Wallet}
+     * @returns {ethers.HDNodeWallet}
      */
     deriveKeyPair(path) {
         const mnemonic = Nimiq.MnemonicUtils.entropyToMnemonic(this.secret);
-        return ethers.Wallet.fromMnemonic(mnemonic.join(' '), path);
+        return ethers.HDNodeWallet.fromPhrase(mnemonic.join(' '), '' /* no BIP-39 passphrase */, path);
     }
 
     /**

@@ -161,7 +161,8 @@ fi
 # Before writing any files, verify integrity of Ethers lib
 output "🧐  Validating EthersJS file integrity"
 
-ethersjs_hashsum="043ee0f54f904ed6ee51c468f498a840211eaf159eea1f406f95a0b1410d748a  node_modules/ethers/dist/ethers.umd.js"
+# For ethers v6.17.0
+ethersjs_hashsum="75aec6f3e89830869707094353bcd97d99ec2bced13ac2b21d98f3d1244fac37  node_modules/ethers/dist/ethers.umd.js"
 if ! echo "$ethersjs_hashsum" | ${SHA256SUM} --check --strict -; then
     output "💥  EthersJS file integrity check failed!"
     exit 1;
