@@ -151,8 +151,9 @@ fi
 # Before writing any files, verify integrity of Bitcoin lib
 output "🧐  Validating BitcoinJS file integrity"
 
-# For bitcoinjs-lib v7.0.5, bip32 v5.0.1, ecpair v3.0.2 and @bitcoinerlab/secp256k1 v1.2.0, bundled with esbuild v0.28.2
-bitcoinjs_hashsum="4a9358f6b63a68fe3820095aa54fa69083096b10fd53a3969c3395f7fb98f360  src/lib/bitcoin/BitcoinJS.js"
+# For bitcoinjs-lib v7.0.5, bip32 v5.0.1, ecpair v3.0.2 and @bitcoinerlab/secp256k1 v2.0.0 (with @noble/curves v2.5.0),
+# bundled with esbuild v0.28.2
+bitcoinjs_hashsum="54cc1703d742273ca033f9ac8a3974d6b77e565c56f6fc63c8988c959f69462d  src/lib/bitcoin/BitcoinJS.js"
 if ! echo "$bitcoinjs_hashsum" | ${SHA256SUM} --check --strict -; then
     output "💥  BitcoinJS file integrity check failed!"
     exit 1;
@@ -161,7 +162,8 @@ fi
 # Before writing any files, verify integrity of Ethers lib
 output "🧐  Validating EthersJS file integrity"
 
-ethersjs_hashsum="043ee0f54f904ed6ee51c468f498a840211eaf159eea1f406f95a0b1410d748a  node_modules/ethers/dist/ethers.umd.js"
+# For ethers v6.17.0
+ethersjs_hashsum="75aec6f3e89830869707094353bcd97d99ec2bced13ac2b21d98f3d1244fac37  node_modules/ethers/dist/ethers.umd.js"
 if ! echo "$ethersjs_hashsum" | ${SHA256SUM} --check --strict -; then
     output "💥  EthersJS file integrity check failed!"
     exit 1;

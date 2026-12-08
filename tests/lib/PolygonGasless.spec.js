@@ -70,7 +70,7 @@ describe('PolygonGasless', () => {
      * @returns {string}
      */
     function digest(payload) {
-        return ethers.utils._TypedDataEncoder.hash(payload.domain, payload.types, payload.message);
+        return ethers.TypedDataEncoder.hash(payload.domain, payload.types, payload.message);
     }
 
     /**
@@ -101,13 +101,13 @@ describe('PolygonGasless', () => {
     }
 
     /**
-     * The values of a network's config file. Karma serves the files but loads only the local config.
+     * The values of a network's config file. The test runner serves the files but loads only the local config.
      *
      * @param {'mainnet' | 'testnet'} network
      * @returns {Promise<typeof CONFIG>}
      */
     async function loadConfig(network) {
-        const response = await fetch(`/base/src/config/config.${network}.js`);
+        const response = await fetch(`/__src__/src/config/config.${network}.js`);
         if (!response.ok) throw new Error(`config.${network}.js is not served`);
         return new Function(`${await response.text()}\nreturn CONFIG;`)(); // eslint-disable-line no-new-func
     }
@@ -193,7 +193,7 @@ describe('PolygonGasless', () => {
             const signed = await signTransfer(polygonKey, request, 3);
 
             const typedData = PolygonGasless.transferTypedData(signed.request, signed.authorization);
-            expect(ethers.utils.verifyTypedData(
+            expect(ethers.verifyTypedData(
                 typedData.domain,
                 typedData.types,
                 typedData.message,
@@ -218,7 +218,7 @@ describe('PolygonGasless', () => {
     });
 
     it('has the EIP-712 types of the contract', () => {
-        expect(ethers.utils._TypedDataEncoder.from(PolygonGasless.TRANSFER_TYPES).encodeType('GaslessTransfer')).toBe(
+        expect(ethers.TypedDataEncoder.from(PolygonGasless.TRANSFER_TYPES).encodeType('GaslessTransfer')).toBe(
             'GaslessTransfer(address token,address from,address to,uint256 amount,uint256 fee,address relay,'
             + 'uint256 nonce,uint256 deadline,TokenAuth auth)TokenAuth(uint8 mode,uint8 v,bytes32 r,bytes32 s)',
         );
@@ -286,15 +286,15 @@ describe('PolygonGasless', () => {
             const usdcPermit = await permitTypedData(
                 CONFIG.NATIVE_USDC_CONTRACT_ADDRESS, SENDER, SENDER, '1', 0, '1790000600',
             );
-            expect(ethers.utils._TypedDataEncoder.hashDomain(usdcPermit.domain))
+            expect(ethers.TypedDataEncoder.hashDomain(usdcPermit.domain))
                 .toBe('0xcaa2ce1a5703ccbe253a34eb3166df60a705c561b44b192061e28f2a985be2ca');
             const usdtPermit = await permitTypedData(
                 CONFIG.BRIDGED_USDT_CONTRACT_ADDRESS, SENDER, SENDER, '1', 0, '1790000600',
             );
-            expect(ethers.utils._TypedDataEncoder.hashDomain(usdtPermit.domain))
+            expect(ethers.TypedDataEncoder.hashDomain(usdtPermit.domain))
                 .toBe('0x7b43b7deae87806d0ace67d6c8e9e347fc85db8ad198e756e5c17d126fef9a05');
             // The GaslessTransfer contract's `DOMAIN_SEPARATOR()` on Polygon mainnet
-            expect(ethers.utils._TypedDataEncoder.hashDomain(
+            expect(ethers.TypedDataEncoder.hashDomain(
                 PolygonGasless.transferTypedData(VECTORS.transfer.request, VECTORS.transfer.authorization).domain,
             )).toBe('0x036cd5f7684d421a11ff62ffdd91308769a47e6fe620935caeba61c872d828de');
         });
@@ -313,9 +313,9 @@ describe('PolygonGasless', () => {
             const usdcPermit = await permitTypedData(
                 CONFIG.NATIVE_USDC_CONTRACT_ADDRESS, SENDER, SENDER, '1', 0, '1790000600',
             );
-            expect(ethers.utils._TypedDataEncoder.hashDomain(usdcPermit.domain))
+            expect(ethers.TypedDataEncoder.hashDomain(usdcPermit.domain))
                 .toBe('0x5cddc98319864e897e4469bd1d13c2288c677047b54b8cca12bd342adb6be9eb');
-            expect(ethers.utils._TypedDataEncoder.hashDomain(
+            expect(ethers.TypedDataEncoder.hashDomain(
                 PolygonGasless.transferTypedData(VECTORS.transfer.request, VECTORS.transfer.authorization).domain,
             )).toBe('0xed1217efe85143e718fc9f59d3cffb6a27f3d671bf2c3a70435f0efc6301a5d7');
         });
@@ -347,7 +347,7 @@ describe('PolygonGasless', () => {
     });
 
     it('rejects malformed transfers', () => {
-        const tooLarge = ethers.constants.MaxUint256.add(1).toString();
+        const tooLarge = (ethers.MaxUint256 + 1n).toString();
         const invalid = [
             /** @type {any} */ (undefined),
             /** @type {any} */ ('transfer'),
@@ -439,8 +439,8 @@ describe('PolygonGasless', () => {
             transfer(SENDER, { fee: String(Number(CONFIG.POLYGON_GASLESS_MAX_ACCEPTABLE_FEE) + 10000) }),
             transfer(SENDER, { relay: '0xa0Ee7A142d267C1f36714E4a8F75612F20a79720' }),
             transfer(SENDER, { token: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC' }),
-            transfer(ethers.constants.AddressZero),
-            transfer(SENDER, { to: ethers.constants.AddressZero }),
+            transfer(ethers.ZeroAddress),
+            transfer(SENDER, { to: ethers.ZeroAddress }),
             transfer(SENDER, { to: CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS }),
             transfer(SENDER, { to: CONFIG.NATIVE_USDC_CONTRACT_ADDRESS }),
             transfer(SENDER, { to: CONFIG.BRIDGED_USDT_CONTRACT_ADDRESS }),
@@ -511,14 +511,14 @@ describe('PolygonGasless', () => {
                 nonce: '3',
                 deadline: signed.request.deadline,
             });
-            expect(ethers.utils._TypedDataEncoder.from(permitTypes).encodeType('Permit')).toBe(
+            expect(ethers.TypedDataEncoder.from(permitTypes).encodeType('Permit')).toBe(
                 'Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)',
             );
-            expect(ethers.utils.verifyTypedData(
+            expect(ethers.verifyTypedData(
                 permitDomain,
                 permitTypes,
                 permitMessage,
-                ethers.utils.joinSignature(signed.authorization),
+                ethers.Signature.from(signed.authorization).serialized,
             )).toBe(from);
 
             const typedData = PolygonGasless.transferTypedData(signed.request, signed.authorization);
@@ -528,7 +528,7 @@ describe('PolygonGasless', () => {
                 r: signed.authorization.r,
                 s: signed.authorization.s,
             });
-            expect(ethers.utils.verifyTypedData(
+            expect(ethers.verifyTypedData(
                 typedData.domain,
                 typedData.types,
                 typedData.message,

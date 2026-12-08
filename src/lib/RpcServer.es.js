@@ -1,4 +1,5 @@
 /* global JsonUtils */
+/* eslint-disable max-classes-per-file */
 
 /**
  * This file was generated from the @nimiq/rpc package source, with `RpcServer` being the only target.

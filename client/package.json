@@ -7,8 +7,8 @@
   "types": "types/index.d.ts",
   "scripts": {
     "typecheck": "tsc",
-    "lint": "tslint 'src/*.ts'",
-    "lintfix": "tslint --fix 'src/*.ts'",
+    "lint": "eslint src",
+    "lintfix": "eslint --fix src",
     "build": "rm -rf build && rm -rf dist && tsc && rollup -c"
   },
   "files": [
@@ -30,8 +30,11 @@
     "@nimiq/rpc": "^0.3.0"
   },
   "devDependencies": {
-    "rollup": "^2.79.2",
-    "tslint": "^5.11.0",
-    "typescript": "^6.0.3"
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "eslint": "^10.16.0",
+    "rollup": "^4.70.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

@@ -67,7 +67,7 @@ class PolygonGasless { // eslint-disable-line no-unused-vars
      */
     static isDeniedRecipient(address) {
         return [
-            ethers.constants.AddressZero,
+            ethers.ZeroAddress,
             CONFIG.NATIVE_USDC_CONTRACT_ADDRESS,
             CONFIG.BRIDGED_USDT_CONTRACT_ADDRESS,
             CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS,
