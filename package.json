@@ -61,5 +61,10 @@
     "patch-package": "^8.0.1",
     "tsc-watch": "^7.2.1",
     "typescript": "6.0"
+  },
+  "resolutions": {
+    "ethers/ws": "^8.23.1",
+    "jasmine-browser-runner/glob": "^14.0.8",
+    "**/rimraf/glob": "^14.0.8"
   }
 }
