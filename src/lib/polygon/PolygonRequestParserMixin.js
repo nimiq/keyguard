@@ -34,7 +34,7 @@ function PolygonRequestParserMixin(clazz) { // eslint-disable-line no-unused-var
          * @returns {string}
          */
         parsePolygonAddress(address, name) {
-            if (typeof address !== 'string' || !ethers.utils.isAddress(address)) {
+            if (typeof address !== 'string' || !ethers.isAddress(address)) {
                 throw new Errors.InvalidRequestError(`${name} must be a valid Polygon address`);
             }
             return address;
@@ -51,7 +51,7 @@ function PolygonRequestParserMixin(clazz) { // eslint-disable-line no-unused-var
             if (typeof address !== 'string' || !/^0x[0-9a-fA-F]{40}$/.test(address)) {
                 throw new Errors.InvalidRequestError(`${name} must be a valid Polygon address`);
             }
-            return ethers.utils.getAddress(this.parsePolygonAddress(address, name));
+            return ethers.getAddress(this.parsePolygonAddress(address, name));
         }
 
         /**
@@ -72,8 +72,8 @@ function PolygonRequestParserMixin(clazz) { // eslint-disable-line no-unused-var
          * @returns {string} - In canonical form, without leading zeros
          */
         parseUint256String(value, name) {
-            const parsed = ethers.BigNumber.from(this.parseNonNegativeIntegerString(value, name));
-            if (parsed.gt(ethers.constants.MaxUint256)) {
+            const parsed = BigInt(this.parseNonNegativeIntegerString(value, name));
+            if (parsed > ethers.MaxUint256) {
                 throw new Errors.InvalidRequestError(`${name} must fit into 256 bits`);
             }
             return parsed.toString();
