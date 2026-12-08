@@ -321,4 +321,4 @@ CookieStorage.MAX_ENCODED_METADATA_SIZE = CookieStorage._calculateEncodedMetadat
     encryptionInitVector: new Uint8Array(CookieStorage.ENCRYPTION_INIT_VECTOR_SIZE),
 });
 // Our base64 encoding doesn't have to take padding into account because we represent base64 without padding.
-CookieStorage.MAX_ENCODED_METADATA_SIZE_BASE64 = Math.ceil(CookieStorage.MAX_ENCODED_METADATA_SIZE * 4 / 3);
+CookieStorage.MAX_ENCODED_METADATA_SIZE_BASE64 = Math.ceil((CookieStorage.MAX_ENCODED_METADATA_SIZE * 4) / 3);

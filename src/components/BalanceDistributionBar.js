@@ -92,11 +92,11 @@ class BalanceDistributionBar { // eslint-disable-line no-unused-vars
         const $bar = document.createElement('div');
         $bar.classList.add('bar', data.backgroundClass);
         $bar.classList.toggle('active', data.active);
-        $bar.style.width = `${data.newBalance / totalBalance * 100}%`;
+        $bar.style.width = `${(data.newBalance / totalBalance) * 100}%`;
         if (data.active && data.newBalance > data.oldBalance) {
             const $change = document.createElement('div');
             $change.classList.add('change');
-            $change.style.width = `${(data.newBalance - data.oldBalance) / data.newBalance * 100}%`;
+            $change.style.width = `${((data.newBalance - data.oldBalance) / data.newBalance) * 100}%`;
             $bar.appendChild($change);
         }
         return $bar;

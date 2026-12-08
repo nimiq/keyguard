@@ -307,7 +307,7 @@ class QrScanner {
     _calculateScanRegion(video) {
         // Default scan region calculation. Note that this can be overwritten in the constructor.
         const smallestDimension = Math.min(video.videoWidth, video.videoHeight);
-        const scanRegionSize = Math.round(2 / 3 * smallestDimension);
+        const scanRegionSize = Math.round((2 / 3) * smallestDimension);
         return {
             x: Math.round((video.videoWidth - scanRegionSize) / 2),
             y: Math.round((video.videoHeight - scanRegionSize) / 2),
@@ -502,7 +502,7 @@ class QrScanner {
         await new Promise((resolve, reject) => {
             /** @type {EventListener} */
             let onError;
-            const onLoad = () => { // eslint-disable-line require-jsdoc-except/require-jsdoc
+            const onLoad = () => { // eslint-disable-line require-jsdoc
                 image.removeEventListener('load', onLoad);
                 image.removeEventListener('error', onError);
                 resolve(undefined);

@@ -236,7 +236,7 @@ class SignTransaction {
         // Render the remaining stake info and the duration info as separate elements, such that they can be colored
         // individually, see SignTransaction.css. Coloring them via a single text node is not possible, because either
         // info can wrap to multiple lines, and css can only address line boxes, not sentences.
-        // eslint-disable-next-line require-jsdoc-except/require-jsdoc
+        // eslint-disable-next-line require-jsdoc
         const data = () => {
             const $data = document.createDocumentFragment();
             if (remainingStake) {
@@ -327,7 +327,7 @@ class SignTransaction {
         }
 
         // Set data
-        const updateData = () => { // eslint-disable-line require-jsdoc-except/require-jsdoc
+        const updateData = () => { // eslint-disable-line require-jsdoc
             const currentData = data ? data() : '';
             if (currentData instanceof Node) {
                 $data.replaceChildren(currentData);

@@ -63,7 +63,7 @@ localizedFiles.forEach(filePath => {
 
 const DICT = require('../src/translations/index');
 
-const unusedDICT = Object.assign({}, DICT.en);
+const unusedDICT = { ...DICT.en };
 
 // remove 24 validate words beforehand, as they are used as dynamic templatestrings.
 for (let index = 1; index < 25; index++) {

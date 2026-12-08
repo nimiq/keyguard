@@ -8,7 +8,7 @@ class LoginFile {
      * @param {number} [color = 0]
      * @param {string} [label] - Login file label
      */
-    constructor(encodedSecret, color = 0, label) {
+    constructor(encodedSecret, color = 0, label) { // eslint-disable-line default-param-last
         this._width = LoginFile.WIDTH;
         this._height = LoginFile.HEIGHT;
         const $canvas = document.createElement('canvas');

@@ -75,7 +75,8 @@ class SignBtcTransaction {
         const $paymentInfoLine = /** @type {HTMLElement} */ (this.$el.querySelector('.payment-info-line'));
         if (request.layout === SignBtcTransactionApi.Layouts.CHECKOUT) {
             // eslint-disable-next-line no-new
-            new PaymentInfoLine(Object.assign({}, request, {
+            new PaymentInfoLine({
+                ...request,
                 recipient: recipientAddress,
                 label: recipientLabel || recipientAddress,
                 imageUrl: request.shopLogoUrl,
@@ -83,7 +84,7 @@ class SignBtcTransaction {
                 currency: /** @type {'btc'} */ ('btc'),
                 unitsToCoins: BitcoinUtils.satoshisToCoins,
                 networkFee: fee,
-            }), $paymentInfoLine);
+            }, $paymentInfoLine);
         } else {
             $paymentInfoLine.remove();
         }
@@ -212,7 +213,6 @@ class SignBtcTransaction {
 
             // Sort outputs by value ASC, then address ASC
             outputs.sort((a, b) => (a.value - b.value) || (a.address < b.address ? -1 : 1));
-
 
             // Construct transaction
             const psbt = new BitcoinJS.Psbt({ network: BitcoinUtils.Network });

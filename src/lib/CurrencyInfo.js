@@ -75,7 +75,7 @@ class CurrencyInfo {
         const cacheKey = `${this.code} ${this.locale}`;
         const cachedCurrencyInfo = CurrencyInfo._CACHED_AUTO_GENERATED_CURRENCY_INFOS[cacheKey];
         if (cachedCurrencyInfo) {
-            return cachedCurrencyInfo;
+            return cachedCurrencyInfo; // eslint-disable-line no-constructor-return
         }
 
         let formattedString;

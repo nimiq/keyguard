@@ -55,7 +55,7 @@ class I18n { // eslint-disable-line no-unused-vars
      * @param {HTMLElement | DocumentFragment} [dom] - The DOM element to be translated, or body by default
      * @param {string} [enforcedLanguage] - ISO code of language to translate to
      */
-    static translateDom(dom = document.body, enforcedLanguage) {
+    static translateDom(dom = document.body, enforcedLanguage) { // eslint-disable-line default-param-last
         const language = enforcedLanguage ? this.getClosestSupportedLanguage(enforcedLanguage) : this.language;
 
         /**
@@ -170,7 +170,7 @@ class I18n { // eslint-disable-line no-unused-vars
      * @returns {StopUpdates | undefined} - A method to stop automated updates on language change
      */
     static translateToHtmlContent(element, id, variables, updateOnLanguageChange = true) {
-        // eslint-disable-next-line require-jsdoc-except/require-jsdoc
+        // eslint-disable-next-line require-jsdoc
         const update = () => {
             element.innerHTML = ''; // clear previous content
             element.append(...I18n.translateToParts(id, variables));

@@ -137,7 +137,7 @@ class ImportBackupCodes extends Observable {
      */
     async _changeStep(newStep, transition = true) {
         const steps = Object.values(BackupCodesInput.Steps);
-        const domUpdateHandler = () => { // eslint-disable-line require-jsdoc-except/require-jsdoc
+        const domUpdateHandler = () => { // eslint-disable-line require-jsdoc
             this._progressIndicator.setStep(steps.indexOf(newStep) + 1);
             this._backupCodesInput.step = newStep;
             if (newStep === BackupCodesInput.Steps.ENTER_CODE_1) {

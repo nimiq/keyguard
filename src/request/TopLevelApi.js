@@ -106,6 +106,7 @@ class TopLevelApi extends RequestParser {
 
         const parsedRequest = await this.parseRequest(request);
 
+        // eslint-disable-next-line no-async-promise-executor
         return new Promise(async (resolve, reject) => {
             this._resolve = resolve;
             this._reject = reject;
@@ -239,7 +240,7 @@ class TopLevelApi extends RequestParser {
             $globalCloseText.parentNode);
         if (!$button.classList.contains('display-none')) return;
 
-        // eslint-disable-next-line require-jsdoc-except/require-jsdoc
+        // eslint-disable-next-line require-jsdoc
         const setButtonText = () => {
             if (typeof requestOrCustomButtonText === 'string') {
                 $globalCloseText.textContent = requestOrCustomButtonText;
