@@ -18,10 +18,7 @@
   ],
   "exclude": [
     "node_modules",
-    "karma.conf.js",
     "demos",
-    "instrumented",
-    "coverage",
     "src/lib/QrScannerWorker.js",
     "src/lib/bitcoin/BitcoinJS.js",
     "src/service-worker", // Service worker is checked with a separate tsconfig in src/service-worker

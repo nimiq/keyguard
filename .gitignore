@@ -1,9 +1,6 @@
 node_modules
 .idea
 .DS_Store
-coverage/
-.nyc_output/
-instrumented/
 deployment-keyguard
 deployment-keyguard-next
 dist

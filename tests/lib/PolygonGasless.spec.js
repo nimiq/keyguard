@@ -101,13 +101,13 @@ describe('PolygonGasless', () => {
     }
 
     /**
-     * The values of a network's config file. Karma serves the files but loads only the local config.
+     * The values of a network's config file. The test runner serves the files but loads only the local config.
      *
      * @param {'mainnet' | 'testnet'} network
      * @returns {Promise<typeof CONFIG>}
      */
     async function loadConfig(network) {
-        const response = await fetch(`/base/src/config/config.${network}.js`);
+        const response = await fetch(`/__src__/src/config/config.${network}.js`);
         if (!response.ok) throw new Error(`config.${network}.js is not served`);
         return new Function(`${await response.text()}\nreturn CONFIG;`)(); // eslint-disable-line no-new-func
     }

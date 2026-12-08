@@ -17,7 +17,9 @@ Then you can:
 
 - serve the Keyguard locally with `yarn serve` (starts on port 8000).
 - run the build script with `yarn build [config]`.
-- run the tests with `yarn test`.
+- run the tests in headless Firefox and Chrome with `yarn test` (or only one of them with `yarn test:firefox` or
+  `yarn test:chrome`).
+- run the tests interactively in your browser of choice with `yarn test:serve`, for debugging.
 - run the typechecker with `yarn typecheck`.
 - run the typecheck file watcher with `yarn watch`.
 - run the linter with `yarn lint`.
