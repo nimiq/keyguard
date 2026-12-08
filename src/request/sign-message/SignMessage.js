@@ -5,7 +5,6 @@
 /* global Identicon */
 /* global PasswordBox */
 /* global Utf8Tools */
-/* global KeyStore */
 /* global Errors */
 /* global TopLevelApi */
 

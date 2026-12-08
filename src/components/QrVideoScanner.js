@@ -90,7 +90,7 @@ class QrVideoScanner extends Observable {
 
             // not always the accurate size of the sourceRect for QR detection in QrScannerLib (e.g. if video is
             // landscape and screen portrait) but looks nicer in the UI.
-            const overlaySize = Math.ceil(2 / 3 * shorterSideLength);
+            const overlaySize = Math.ceil((2 / 3) * shorterSideLength);
 
             this.$overlay.style.width = `${overlaySize}px`;
             this.$overlay.style.height = `${overlaySize}px`;

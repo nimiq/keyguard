@@ -161,7 +161,6 @@ class ChangePassword {
         TopLevelApi.focusPasswordBox();
     }
 
-
     /**
      * Called after new password was entered first time.
      */

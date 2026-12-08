@@ -1,4 +1,5 @@
 /* global ErrorConstants */
+/* eslint-disable max-classes-per-file */
 
 class Errors { }
 

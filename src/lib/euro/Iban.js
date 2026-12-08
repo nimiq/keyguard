@@ -1,3 +1,4 @@
+/* eslint-disable max-classes-per-file */
 /**
  * Adapted from https://github.com/arhs/iban.js
  *

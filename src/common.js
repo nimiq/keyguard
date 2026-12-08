@@ -31,7 +31,7 @@ if (navigator.serviceWorker) {
  * @returns {Promise<void>}
  */
 async function loadNimiq() {
-    // eslint-disable-next-line no-return-assign
+    // eslint-disable-next-line no-return-assign, no-async-promise-executor
     return __nimiqLoaded || (__nimiqLoaded = new Promise(async resolve => {
         await Nimiq.default(); // eslint-disable-line no-undef
         resolve();

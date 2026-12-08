@@ -226,6 +226,7 @@ class KeyStore {
         const keysRecords = KeyStore.accountRecords2KeyRecords(accounts);
         await Promise.all(keysRecords.map(keyRecord => this.putPlain(keyRecord)));
 
+        // eslint-disable-next-line no-async-promise-executor
         await new Promise(async resolve => {
             setTimeout(resolve, 2000); // Wait 2s and then just continue
             await AccountStore.instance.drop();

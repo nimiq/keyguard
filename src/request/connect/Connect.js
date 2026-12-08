@@ -7,7 +7,6 @@
 /* global Identicon */
 /* global PasswordBox */
 /* global Utf8Tools */
-/* global KeyStore */
 /* global Errors */
 /* global TopLevelApi */
 
@@ -56,7 +55,7 @@ class Connect {
             // Special translation for the most common case, that only the first address is used.
             I18n.translateToHtmlContent($tooltipAddressInfo, 'connect-tooltip-address-info-first-address');
         } else {
-            const translateTooltipAddressInfo = () => { // eslint-disable-line require-jsdoc-except/require-jsdoc
+            const translateTooltipAddressInfo = () => { // eslint-disable-line require-jsdoc
                 const listFormatter = new Intl.ListFormat([
                     I18n.language,
                     navigator.language, // fallback
