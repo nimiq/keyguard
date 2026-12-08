@@ -19,6 +19,7 @@ export class RequestBehavior {
         this._type = type;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     public async request(endpoint: string, command: KeyguardCommand, args: any[]): Promise<void> {
         throw new Error('Not implemented');
     }
