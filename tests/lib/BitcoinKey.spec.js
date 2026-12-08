@@ -1,12 +1,39 @@
 /* global Nimiq */
 /* global BitcoinKey */
 /* global BitcoinConstants */
+/* global CONFIG */
 /* global Dummy */
 
 describe('BitcoinKey', () => {
     it('can split prefix from suffixes correctly', () => {
         const paths = ['m/0/0', 'm/0/1'];
         expect(BitcoinUtils.pathsToPrefixAndSuffixes(paths)).toEqual({prefix: 'm/0', suffixes: ['0', '1']});
+    });
+
+    it('accepts only P2PKH, P2SH, P2WPKH and P2WSH addresses', () => {
+        const network = CONFIG.BTC_NETWORK;
+        CONFIG.BTC_NETWORK = BitcoinConstants.NETWORK.MAIN;
+        try {
+            const supported = [
+                // P2PKH and P2SH from the Bitcoin wiki
+                '1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2',
+                '3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy',
+                // P2WPKH and P2WSH from BIP173
+                'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
+                'bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3',
+            ];
+            const unsupported = [
+                // Taproot and witness version 2 from BIP350: bitcoinjs-lib 7 decodes them, the Keyguard refuses them
+                'bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0',
+                'bc1zw508d6qejxtdg4y5r3zarvaryvaxxpcs',
+                // Witness version 0 with a 16-byte program, from BIP173
+                'BC1QR508D6QEJXTDG4Y5R3ZARVARYV98GJ9P',
+            ];
+            expect(supported.filter(address => !BitcoinUtils.validateAddress(address))).toEqual([]);
+            expect(unsupported.filter(address => BitcoinUtils.validateAddress(address))).toEqual([]);
+        } finally {
+            CONFIG.BTC_NETWORK = network;
+        }
     });
 
     it('can derive addresses (BIP49)', () => {
@@ -49,42 +76,42 @@ describe('BitcoinKey', () => {
             hash: '1683f5639e614ccd11b6542a502eb31ed0a76a04809d56c2ecbca5335c67eb32',
             index: 1, // Our output was the second in the input tx
             witnessUtxo: {
-                script: BitcoinJS.Buffer.from('001484eb9bcbd90ce7d3360992259e4b9b818215a960', 'hex'),
+                script: Nimiq.BufferUtils.fromHex('001484eb9bcbd90ce7d3360992259e4b9b818215a960'),
                 value: 1000000,
             },
         }, {
             hash: '18d7a602b06c9613412bc935c5fbe7a22ff4e670bc176f75fadbdf2fb9940b5d',
             index: 0, // Our output was the first in the input tx
             witnessUtxo: {
-                script: BitcoinJS.Buffer.from('001484eb9bcbd90ce7d3360992259e4b9b818215a960', 'hex'),
+                script: Nimiq.BufferUtils.fromHex('001484eb9bcbd90ce7d3360992259e4b9b818215a960'),
                 value: 4983992,
             },
         }, {
             hash: '550bce13e303ace1c45f5f2112a3098c62c08b132a7042f6b7b085102051c082',
             index: 1, // Our output was the second in the input tx
             witnessUtxo: {
-                script: BitcoinJS.Buffer.from('001484eb9bcbd90ce7d3360992259e4b9b818215a960', 'hex'),
+                script: Nimiq.BufferUtils.fromHex('001484eb9bcbd90ce7d3360992259e4b9b818215a960'),
                 value: 1000000,
             },
         }, {
             hash: '5fedaef5229799e18e351f76395bb7411e56da2291f99905e75dc72850ce2fdf',
             index: 0, // Our output was the first in the input tx
             witnessUtxo: {
-                script: BitcoinJS.Buffer.from('001484eb9bcbd90ce7d3360992259e4b9b818215a960', 'hex'),
+                script: Nimiq.BufferUtils.fromHex('001484eb9bcbd90ce7d3360992259e4b9b818215a960'),
                 value: 1000000,
             },
         }, {
             hash: '891adf338c070c5512fc28a9d77d648a8f25ad0d63e742b3fb0605eb9124aee8',
             index: 1, // Our output was the second in the input tx
             witnessUtxo: {
-                script: BitcoinJS.Buffer.from('001484eb9bcbd90ce7d3360992259e4b9b818215a960', 'hex'),
+                script: Nimiq.BufferUtils.fromHex('001484eb9bcbd90ce7d3360992259e4b9b818215a960'),
                 value: 22000,
             },
         }, {
             hash: '738b5c17758131b22d560ad6417defb830c3940bfc4074d0414b44798e880747',
             index: 25, // Our output was the 26th in the input tx
             witnessUtxo: {
-                script: BitcoinJS.Buffer.from('001484eb9bcbd90ce7d3360992259e4b9b818215a960', 'hex'),
+                script: Nimiq.BufferUtils.fromHex('001484eb9bcbd90ce7d3360992259e4b9b818215a960'),
                 value: 27738766,
             },
         }].sort((input1, input2) => {
@@ -109,9 +136,8 @@ describe('BitcoinKey', () => {
 
         const psbt = new BitcoinJS.Psbt({ network: BitcoinJS.networks.testnet });
 
-        // @ts-ignore Argument of type 'import("...").Buffer' is not assignable to parameter of type 'Buffer'.
-        psbt.addInputs(inputs);
-        psbt.addOutputs(outputs);
+        psbt.addInputs(inputs.map(BitcoinUtils.toPsbtInput));
+        psbt.addOutputs(outputs.map(BitcoinUtils.toPsbtOutput));
 
         btcKey.sign(paths, psbt);
 

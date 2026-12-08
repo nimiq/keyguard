@@ -1,22 +1,42 @@
+/* eslint-disable import/no-extraneous-dependencies */
 const {
-    bip32,
     networks,
     payments,
     address,
     script,
     Psbt,
-    ECPair, // Used in swap-iframe to recreate keypairs from stored privatekeys
-} = require('bitcoinjs-lib'); // eslint-disable-line import/no-extraneous-dependencies
+} = require('bitcoinjs-lib');
+const { BIP32Factory } = require('bip32');
+const { ECPairFactory } = require('ecpair');
+const ecc = require('@bitcoinerlab/secp256k1');
+/* eslint-enable import/no-extraneous-dependencies */
 
-const { Buffer } = require('buffer');
+// The factories run a computationally expensive ECC self-test when called, so call them on first use rather than on
+// every page that loads this bundle.
+let bip32;
+let ECPair;
 
 module.exports = {
-    bip32,
+    /** @returns {BIP32API} */
+    get bip32() {
+        if (!bip32) {
+            bip32 = BIP32Factory(ecc);
+        }
+        return bip32;
+    },
     networks,
     payments,
     address,
     script,
     Psbt,
-    ECPair,
-    Buffer,
+    /**
+     * Used in swap-iframe to recreate keypairs from stored privatekeys, and to validate signatures
+     * @returns {ECPairAPI}
+     */
+    get ECPair() {
+        if (!ECPair) {
+            ECPair = ECPairFactory(ecc);
+        }
+        return ECPair;
+    },
 };

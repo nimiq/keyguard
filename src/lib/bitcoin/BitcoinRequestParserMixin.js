@@ -55,7 +55,7 @@ function BitcoinRequestParserMixin(clazz) {
 
             // Construct inputs
             return inputs.map((input, index) => {
-                const script = BitcoinJS.Buffer.from(Nimiq.BufferUtils.fromAny(input.outputScript));
+                const script = Nimiq.BufferUtils.fromAny(input.outputScript);
 
                 /** @type {ParsedBitcoinTransactionInput} */
                 const parsed = {
@@ -71,16 +71,23 @@ function BitcoinRequestParserMixin(clazz) {
                         : undefined,
                     keyPath: this.parseBitcoinPath(input.keyPath, `input[${index}].keypath`),
                     // Address added only for display
-                    // @ts-expect-error Argument of type 'Uint8Array' is not assignable to parameter of type 'Buffer'.
                     address: BitcoinJS.address.fromOutputScript(script, BitcoinUtils.Network),
                 };
+
+                // Only P2WPKH and P2WSH (OP_0 <program>) and P2SH-P2WPKH (OP_HASH160 <hash> OP_EQUAL) inputs can be
+                // signed. fromOutputScript also accepts P2PKH and, since bitcoinjs-lib 7, future SegWit versions (OP_2
+                // to OP_16 <program>) and, with an ECC library, Taproot (OP_1). Reject those here, before the user
+                // confirms, not after the password.
+                if (script[0] !== BitcoinJS.script.OPS.OP_0 && script[0] !== BitcoinJS.script.OPS.OP_HASH160) {
+                    throw new Errors.InvalidRequestError(`input[${index}].outputScript: Unsupported script type`);
+                }
 
                 if (BitcoinHTLCInputTypes.includes(parsed.type) && !input.witnessScript) {
                     throw new Errors.InvalidRequestError(`input[${index}].witnessScript is required for HTLC inputs`);
                 }
 
                 if (input.witnessScript) {
-                    parsed.witnessScript = BitcoinJS.Buffer.from(Nimiq.BufferUtils.fromAny(input.witnessScript));
+                    parsed.witnessScript = Nimiq.BufferUtils.fromAny(input.witnessScript);
                 }
 
                 return parsed;
