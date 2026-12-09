@@ -119,7 +119,20 @@ class KeyStore {
         const db = await this.connect();
         const transaction = db.transaction([KeyStore.DB_KEY_STORE_NAME], 'readonly');
         const request = transaction.objectStore(KeyStore.DB_KEY_STORE_NAME).get(id);
-        return KeyStore.requestToPromise(request, transaction);
+        /** @type {KeyRecord?} */
+        const keyRecord = await KeyStore.requestToPromise(request, transaction);
+
+        // Keyguard v2.3.0 to v2.5.0 stored unencrypted private keys as zeros. Treat those records as missing, so that
+        // the Hub asks the user to log in again, which replaces the record.
+        if (keyRecord
+            && keyRecord.type === Nimiq.Secret.Type.PRIVATE_KEY
+            && !KeyStore.isEncrypted(keyRecord)
+            && !Nimiq.PublicKey.derive(new Nimiq.PrivateKey(keyRecord.secret.subarray(4))).toAddress()
+                .equals(new Nimiq.Address(keyRecord.defaultAddress))) {
+            return null;
+        }
+
+        return keyRecord;
     }
 
     /**
@@ -142,7 +155,7 @@ class KeyStore {
                 : Nimiq.Entropy.PURPOSE_ID;
 
             buffer.writeUint32(purposeId);
-            key.secret.serialize(buffer);
+            buffer.write(key.secret.serialize());
         }
 
         /** @type {KeyRecord} */
