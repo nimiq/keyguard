@@ -25,9 +25,11 @@ const CONFIG = { // eslint-disable-line no-unused-vars
     BRIDGED_USDT_CONTRACT_ADDRESS: '',
 
     // Gasless USDC transfers on Amoy, see https://github.com/NimiqToolbox/gas-abstraction
-    POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS: '0xe5D40efb4a89F6D3aDd07D8881F4b372f02c8075',
-    /** @type {string[]} */
-    POLYGON_GASLESS_RELAY_ADDRESSES: ['0x6465e47837DB340D8Ac465E2F58cD6c08b275965'],
+    /** @type {Array<{ contract: string, relays: string[] }>} */
+    POLYGON_GASLESS_DEPLOYMENTS: [{
+        contract: '0xe5D40efb4a89F6D3aDd07D8881F4b372f02c8075',
+        relays: ['0x6465e47837DB340D8Ac465E2F58cD6c08b275965'],
+    }],
     POLYGON_GASLESS_MAX_ACCEPTABLE_FEE: '500000',
     /** @type {string[]} Contracts that cannot move tokens sent to them, in addition to the ones in this config. */
     POLYGON_GASLESS_DENIED_RECIPIENTS: [

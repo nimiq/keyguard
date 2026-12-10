@@ -140,7 +140,7 @@ class SignPolygonTransaction {
 
             // The permit first, as the intent signs it. Always a permit, which expires with the intent. USDT0's META_TX
             // approval never expires.
-            const contract = PolygonGasless.contract();
+            const contract = PolygonGasless.contract(transfer.relay);
             const approvalAmount = (BigInt(transfer.amount) + BigInt(transfer.fee)).toString();
             const { sigR, sigS, sigV } = await (PolygonGasless.stablecoin(transfer.token) === 'usdc'
                 ? polygonKey.signUsdcPermit(

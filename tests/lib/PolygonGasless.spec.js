@@ -85,7 +85,7 @@ describe('PolygonGasless', () => {
             to: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
             amount: '10000000',
             fee: '10000',
-            relay: CONFIG.POLYGON_GASLESS_RELAY_ADDRESSES[0],
+            relay: CONFIG.POLYGON_GASLESS_DEPLOYMENTS[0].relays[0],
             nonce: '5',
             ...overrides,
         };
@@ -154,7 +154,6 @@ describe('PolygonGasless', () => {
     }
 
     it('knows the configured tokens', () => {
-        expect(PolygonGasless.contract()).toBe(CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS);
         expect(PolygonGasless.stablecoin(CONFIG.NATIVE_USDC_CONTRACT_ADDRESS)).toBe('usdc');
         expect(PolygonGasless.stablecoin(CONFIG.BRIDGED_USDT_CONTRACT_ADDRESS)).toBe('usdt');
         expect(PolygonGasless.stablecoin(CONFIG.BRIDGED_USDT_CONTRACT_ADDRESS.toLowerCase())).toBe('usdt');
@@ -203,18 +202,82 @@ describe('PolygonGasless', () => {
     });
 
     it('refuses to sign transfers without a configured contract or relay', () => {
-        const contract = CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS;
-        const relays = CONFIG.POLYGON_GASLESS_RELAY_ADDRESSES;
+        const deployments = CONFIG.POLYGON_GASLESS_DEPLOYMENTS;
+        const { contract, relays } = deployments[0];
+        const fields = transfer(SENDER);
         try {
-            CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS = '';
-            expect(() => PolygonGasless.contract()).toThrowError(Errors.KeyguardError);
-            CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS = contract;
-            CONFIG.POLYGON_GASLESS_RELAY_ADDRESSES = [];
-            expect(() => PolygonGasless.contract()).toThrowError(Errors.KeyguardError);
+            for (const unconfigured of [[], [{ contract: '', relays }], [{ contract, relays: [] }]]) {
+                CONFIG.POLYGON_GASLESS_DEPLOYMENTS = unconfigured;
+                expect(() => PolygonGasless.deployments()).toThrowError(Errors.KeyguardError);
+                expect(() => PolygonGasless.contract(relays[0])).toThrowError(Errors.KeyguardError);
+                expect(() => SignPolygonTransactionApi.createTransferRequest(fields)).toThrowError(Errors.KeyguardError);
+            }
         } finally {
-            CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS = contract;
-            CONFIG.POLYGON_GASLESS_RELAY_ADDRESSES = relays;
+            CONFIG.POLYGON_GASLESS_DEPLOYMENTS = deployments;
         }
+    });
+
+    describe('with more than one deployment', () => {
+        const OTHER_CONTRACT = '0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0';
+        const OTHER_RELAY = '0xa0Ee7A142d267C1f36714E4a8F75612F20a79720';
+
+        /** @type {typeof CONFIG.POLYGON_GASLESS_DEPLOYMENTS} */
+        let configured;
+
+        beforeEach(() => {
+            configured = CONFIG.POLYGON_GASLESS_DEPLOYMENTS;
+            CONFIG.POLYGON_GASLESS_DEPLOYMENTS = [
+                ...configured,
+                { contract: OTHER_CONTRACT, relays: [SENDER, OTHER_RELAY] },
+            ];
+        });
+
+        afterEach(() => {
+            CONFIG.POLYGON_GASLESS_DEPLOYMENTS = configured;
+        });
+
+        it('selects the contract by the relay', () => {
+            const { contract, relays: [relay] } = configured[0];
+            expect(PolygonGasless.contract(relay)).toBe(contract);
+            expect(PolygonGasless.contract(OTHER_RELAY)).toBe(OTHER_CONTRACT);
+            expect(PolygonGasless.contract(OTHER_RELAY.toLowerCase())).toBe(OTHER_CONTRACT);
+            expect(PolygonGasless.contract(SENDER)).toBe(OTHER_CONTRACT);
+            expect(() => PolygonGasless.contract('0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC'))
+                .toThrowError(Errors.InvalidRequestError, /request\.relay/);
+        });
+
+        it('denies the contracts of all deployments as recipients', () => {
+            for (const { contract } of CONFIG.POLYGON_GASLESS_DEPLOYMENTS) {
+                expect(() => SignPolygonTransactionApi.createTransferRequest(transfer(SENDER, { to: contract })))
+                    .toThrowError(Errors.InvalidRequestError, /request\.to/);
+            }
+        });
+
+        it('signs the permit for and the intent with the contract of the relay', async () => {
+            for (const [relay, contract] of [
+                [configured[0].relays[0], configured[0].contract],
+                [OTHER_RELAY, OTHER_CONTRACT],
+            ]) {
+                const polygonKey = new PolygonKey(new Key(Dummy.secrets[0]));
+                const from = polygonKey.deriveAddress(PolygonConstants.DEFAULT_DERIVATION_PATH);
+                const spy = spyOn(polygonKey, 'signTypedData').and.callThrough();
+                const request = SignPolygonTransactionApi.createTransferRequest(transfer(from, { relay }));
+                // eslint-disable-next-line no-await-in-loop
+                const signed = await signTransfer(polygonKey, request, 3);
+
+                expect(spy.calls.argsFor(0)[3].spender).toBe(contract);
+                expect(spy.calls.argsFor(1)[1].verifyingContract).toBe(contract);
+                expect(spy.calls.argsFor(1)[3].relay).toBe(relay);
+                const typedData = PolygonGasless.transferTypedData(signed.request, signed.authorization);
+                expect(typedData.domain.verifyingContract).toBe(contract);
+                expect(ethers.utils.verifyTypedData(
+                    typedData.domain,
+                    typedData.types,
+                    typedData.message,
+                    signed.signature,
+                )).toBe(from);
+            }
+        });
     });
 
     it('has the EIP-712 types of the contract', () => {
@@ -236,7 +299,10 @@ describe('PolygonGasless', () => {
             CONFIG.NATIVE_USDC_CONTRACT_ADDRESS = '0x5FbDB2315678afecb367f032d93F642f64180aa3';
             CONFIG.NATIVE_USDC_DOMAIN_NAME = 'USD Coin';
             CONFIG.BRIDGED_USDT_CONTRACT_ADDRESS = '0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512';
-            CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS = '0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0';
+            CONFIG.POLYGON_GASLESS_DEPLOYMENTS = [{
+                contract: '0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0',
+                relays: [VECTORS.transfer.request.relay],
+            }];
             CONFIG.POLYGON_CHAIN_ID = 31337;
 
             const { request, authorization } = VECTORS.transfer;
@@ -250,7 +316,7 @@ describe('PolygonGasless', () => {
                 const permit = await permitTypedData(
                     token,
                     vector.owner,
-                    PolygonGasless.contract(),
+                    PolygonGasless.contract(request.relay),
                     vector.value,
                     vector.nonce,
                     vector.deadline,
@@ -280,7 +346,28 @@ describe('PolygonGasless', () => {
             expect(CONFIG.POLYGON_CHAIN_ID).toBe(137);
             expect(CONFIG.NATIVE_USDC_CONTRACT_ADDRESS).toBe('0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359');
             expect(CONFIG.BRIDGED_USDT_CONTRACT_ADDRESS).toBe('0xc2132D05D31c914a87C6611C10748AEb04B58e8F');
-            expect(PolygonGasless.contract()).toBe('0x5A3a650fCf35639153aA6bA9aa3e870DAED56199');
+            // The official deployment, and the preview deployment that the Keyguard still accepts
+            const official = {
+                contract: '0x7d049246587AB0f61C89482514e13cCE31AF89b3',
+                relay: '0xc897f4060C77A0D5854346C64fC60FaC0f98D1bf',
+                // The contract's `DOMAIN_SEPARATOR()` on Polygon mainnet
+                domainSeparator: '0x732e5ebd2f66f9d70f60324e39b4fe171891ce387f6a809fe38932a2ef9c3f90',
+            };
+            const preview = {
+                contract: '0x5A3a650fCf35639153aA6bA9aa3e870DAED56199',
+                relay: '0x6465e47837DB340D8Ac465E2F58cD6c08b275965',
+                domainSeparator: '0x036cd5f7684d421a11ff62ffdd91308769a47e6fe620935caeba61c872d828de',
+            };
+            expect(CONFIG.POLYGON_GASLESS_DEPLOYMENTS).toEqual([
+                { contract: official.contract, relays: [official.relay] },
+                { contract: preview.contract, relays: [preview.relay] },
+            ]);
+            // Each relay works with the contract of its deployment only
+            expect(PolygonGasless.contract(official.relay)).toBe(official.contract);
+            expect(PolygonGasless.contract(preview.relay)).toBe(preview.contract);
+            for (const { contract } of [official, preview]) {
+                expect(PolygonGasless.isDeniedRecipient(contract)).toBe(true);
+            }
 
             // The tokens' `DOMAIN_SEPARATOR()` on Polygon mainnet
             const usdcPermit = await permitTypedData(
@@ -293,10 +380,13 @@ describe('PolygonGasless', () => {
             );
             expect(ethers.utils._TypedDataEncoder.hashDomain(usdtPermit.domain))
                 .toBe('0x7b43b7deae87806d0ace67d6c8e9e347fc85db8ad198e756e5c17d126fef9a05');
-            // The GaslessTransfer contract's `DOMAIN_SEPARATOR()` on Polygon mainnet
-            expect(ethers.utils._TypedDataEncoder.hashDomain(
-                PolygonGasless.transferTypedData(VECTORS.transfer.request, VECTORS.transfer.authorization).domain,
-            )).toBe('0x036cd5f7684d421a11ff62ffdd91308769a47e6fe620935caeba61c872d828de');
+            // The GaslessTransfer contracts' `DOMAIN_SEPARATOR()` on Polygon mainnet
+            for (const { relay, domainSeparator } of [official, preview]) {
+                expect(ethers.utils._TypedDataEncoder.hashDomain(PolygonGasless.transferTypedData(
+                    { ...VECTORS.transfer.request, relay },
+                    VECTORS.transfer.authorization,
+                ).domain)).toBe(domainSeparator);
+            }
         });
 
         it('builds the USDC and transfer domains of Polygon Amoy', async () => {
@@ -304,7 +394,12 @@ describe('PolygonGasless', () => {
             // The deployment of NimiqToolbox/gas-abstraction (contracts/deployments/80002.json)
             expect(CONFIG.POLYGON_CHAIN_ID).toBe(80002);
             expect(CONFIG.NATIVE_USDC_CONTRACT_ADDRESS).toBe('0x41E94Eb019C0762f9Bfcf9Fb1E58725BfB0e7582');
-            expect(PolygonGasless.contract()).toBe('0xe5D40efb4a89F6D3aDd07D8881F4b372f02c8075');
+            const relay = '0x6465e47837DB340D8Ac465E2F58cD6c08b275965';
+            expect(CONFIG.POLYGON_GASLESS_DEPLOYMENTS).toEqual([{
+                contract: '0xe5D40efb4a89F6D3aDd07D8881F4b372f02c8075',
+                relays: [relay],
+            }]);
+            expect(PolygonGasless.contract(relay)).toBe('0xe5D40efb4a89F6D3aDd07D8881F4b372f02c8075');
             // Its mock USDT0 is not supported, and tokens sent to it are lost
             expect(CONFIG.BRIDGED_USDT_CONTRACT_ADDRESS).toBe('');
             expect(PolygonGasless.isDeniedRecipient('0xfa9dabbf3c68a126a627ad48098700dfc6f27c82')).toBe(true);
@@ -315,14 +410,15 @@ describe('PolygonGasless', () => {
             );
             expect(ethers.utils._TypedDataEncoder.hashDomain(usdcPermit.domain))
                 .toBe('0x5cddc98319864e897e4469bd1d13c2288c677047b54b8cca12bd342adb6be9eb');
-            expect(ethers.utils._TypedDataEncoder.hashDomain(
-                PolygonGasless.transferTypedData(VECTORS.transfer.request, VECTORS.transfer.authorization).domain,
-            )).toBe('0xed1217efe85143e718fc9f59d3cffb6a27f3d671bf2c3a70435f0efc6301a5d7');
+            expect(ethers.utils._TypedDataEncoder.hashDomain(PolygonGasless.transferTypedData(
+                { ...VECTORS.transfer.request, relay },
+                VECTORS.transfer.authorization,
+            ).domain)).toBe('0xed1217efe85143e718fc9f59d3cffb6a27f3d671bf2c3a70435f0efc6301a5d7');
         });
     });
 
     it('checks the relay and the fee', () => {
-        const relay = CONFIG.POLYGON_GASLESS_RELAY_ADDRESSES[0];
+        const relay = CONFIG.POLYGON_GASLESS_DEPLOYMENTS[0].relays[0];
         expect(() => PolygonGasless.checkFeeAndRelay('50000', relay, 'request')).not.toThrow();
         expect(() => PolygonGasless.checkFeeAndRelay('50000', relay.toLowerCase(), 'request')).not.toThrow();
         expect(() => PolygonGasless.checkFeeAndRelay('50000', SENDER, 'request'))
@@ -441,7 +537,7 @@ describe('PolygonGasless', () => {
             transfer(SENDER, { token: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC' }),
             transfer(ethers.constants.AddressZero),
             transfer(SENDER, { to: ethers.constants.AddressZero }),
-            transfer(SENDER, { to: CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS }),
+            transfer(SENDER, { to: CONFIG.POLYGON_GASLESS_DEPLOYMENTS[0].contract }),
             transfer(SENDER, { to: CONFIG.NATIVE_USDC_CONTRACT_ADDRESS }),
             transfer(SENDER, { to: CONFIG.BRIDGED_USDT_CONTRACT_ADDRESS }),
             transfer(SENDER, { amount: '0' }),
@@ -506,7 +602,7 @@ describe('PolygonGasless', () => {
             expect(permitDomain.verifyingContract).toBe(token);
             expect(permitMessage).toEqual({
                 owner: from,
-                spender: CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS,
+                spender: CONFIG.POLYGON_GASLESS_DEPLOYMENTS[0].contract,
                 value: '10010000',
                 nonce: '3',
                 deadline: signed.request.deadline,
