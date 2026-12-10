@@ -1,5 +1,6 @@
 /* global Nimiq */
 /* global Key */
+/* global KeyInfo */
 /* global KeyStore */
 /* global Dummy */
 
@@ -86,37 +87,18 @@ describe('KeyStore', () => {
         // first clear database
         await Dummy.Utils.deleteDummyKeyStore();
 
-        let currentKeys = await KeyStore.instance.list();
-        expect(currentKeys.length).toBe(0);
-
-        // add an encrypted key
+        // store each key without password, then update it to be stored with password
         const password = Nimiq.BufferUtils.fromUtf8(Dummy.encryptionPassword);
-        await KeyStore.instance.put(new Key(
-            Dummy.secrets[1],
-            { hasPin: Dummy.keyInfos()[1].hasPin },
-        ), password);
-        currentKeys = await KeyStore.instance.list();
-        expect(currentKeys.length).toBe(1);
-
-        // add a plain key
-        await KeyStore.instance.put(new Key(
-            Dummy.secrets[0],
-            { hasPin: Dummy.keyInfos()[0].hasPin },
-        ));
-        currentKeys = await KeyStore.instance.list();
-        const expected = Dummy.keyInfos();
-        for (let i = 0; i < Math.max(currentKeys.length, expected.length); i++) {
-            expect(currentKeys[i].equals(expected[i])).toBe(true);
+        for (const secret of Dummy.secrets) {
+            const key = new Key(secret);
+            for (const keyPassword of [undefined, password]) {
+                await KeyStore.instance.put(key, keyPassword);
+                const keyInfo = KeyInfo.fromObject(key, !!keyPassword, key.defaultAddress.serialize());
+                expect(keyInfo.equals(await KeyStore.instance.getInfo(key.id))).toBe(true);
+                const storedKey = await KeyStore.instance.get(key.id, keyPassword);
+                expect(storedKey && storedKey.secret.toHex()).toBe(secret.toHex());
+            }
         }
-
-        // check that the keys have been stored correctly
-        const [key1, key2] = await Promise.all([
-            KeyStore.instance.get(Dummy.keyInfos()[0].id),
-            KeyStore.instance.get(Dummy.keyInfos()[1].id, password),
-        ]);
-        if (!key1 || !key2) throw new Error();
-        expect(/** @type {Nimiq.Entropy} */ (key1.secret).equals(Dummy.secrets[0])).toBe(true);
-        expect(key2.secret.equals(Dummy.secrets[1])).toBe(true);
     });
 
     it('can migrate accounts', async () => {
@@ -209,7 +191,7 @@ describe('KeyStore', () => {
         currentKeys = await KeyStore.instance.list();
         expect(currentKeys.length).toBe(1);
 
-        // same for legacy keys
+        // same for BIP39 keys
         await KeyStore.instance.put(new Key(Dummy.secrets[0]), password1);
         currentKeys = await KeyStore.instance.list();
         expect(currentKeys.length).toBe(2);

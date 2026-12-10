@@ -15,7 +15,6 @@
 /* global LoginFileIcon */
 /* global LoginFileConfig */
 /* global IqonHash */
-/* global PasswordInput */
 /* global PasswordSetterBox */
 
 /**
@@ -207,7 +206,7 @@ class Import {
     async _storeKeysAndComputeResult(password, labels) {
         TopLevelApi.setLoading(true);
         let encryptionKey = null;
-        if (password && password.length >= PasswordInput.DEFAULT_MIN_LENGTH) {
+        if (password) {
             encryptionKey = Utf8Tools.stringToUtf8ByteArray(password);
         }
         try {
