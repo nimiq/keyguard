@@ -45,15 +45,15 @@ class SignPolygonTransactionApi extends PolygonRequestParserMixin(TopLevelApi) {
     }
 
     /**
-     * Validates the transfer against the pinned deployment and the fee limit, and sets its deadline. Expects addresses
-     * with their checksum and canonical integer strings, see parseGaslessTransfer.
+     * Validates the transfer against the pinned deployments and the fee limit, and sets its deadline. Expects
+     * addresses with their checksum and canonical integer strings, see parseGaslessTransfer.
      *
      * @param {KeyguardRequest.PolygonGaslessTransfer} transfer
      * @returns {KeyguardRequest.PolygonGaslessTransferRequest}
      */
     static createTransferRequest(transfer) {
         // Fails early if gasless transfers are not configured
-        PolygonGasless.contract();
+        PolygonGasless.deployments();
 
         // Also validates the token
         PolygonGasless.stablecoin(transfer.token);

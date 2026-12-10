@@ -344,15 +344,15 @@ export type PolygonGaslessTransfer = {
     to: string,
     amount: string, // decimal string
     fee: string, // decimal string, the relay's fee quote
-    relay: string, // the relay address from the fee quote
+    relay: string, // the relay address from the fee quote, which selects the GaslessTransfer contract
     /**
      * The intent nonce, a decimal string. It identifies the payment: every version of a payment (e.g. re-signed with a
      * higher fee) keeps it, so that at most one version executes. For a new payment, it is the sender's current
-     * `nonces(from)` in the GaslessTransfer contract, read on-chain right before, and only once the sender's previous
-     * payment is decided. The Keyguard does not know about earlier versions of a payment. To sign a new version, keep
-     * its `nonce`, `token` and `to`, request it only after checking on-chain that the nonce is still unused
-     * (`nonces(from)` is not above it), and before using the result check that its deadline is not earlier than the
-     * previous version's, for example with `checkCorrection` of `@nimiq/gasless-sdk`.
+     * `nonces(from)` in the GaslessTransfer contract that the `relay` works with, read on-chain right before, and only
+     * once the sender's previous payment is decided. The Keyguard does not know about earlier versions of a payment.
+     * To sign a new version, keep its `nonce`, `token`, `to` and `relay`, request it only after checking on-chain that
+     * the nonce is still unused (`nonces(from)` is not above it), and before using the result check that its deadline
+     * is not earlier than the previous version's, for example with `checkCorrection` of `@nimiq/gasless-sdk`.
      */
     nonce: string,
 };

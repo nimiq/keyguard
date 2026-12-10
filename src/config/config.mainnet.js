@@ -14,9 +14,19 @@ const CONFIG = { // eslint-disable-line no-unused-vars
     BRIDGED_USDT_CONTRACT_ADDRESS: '0xc2132D05D31c914a87C6611C10748AEb04B58e8F',
 
     // Gasless USDC/USDT0 transfers, see https://github.com/NimiqToolbox/gas-abstraction
-    POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS: '0x5A3a650fCf35639153aA6bA9aa3e870DAED56199', // v3
-    /** @type {string[]} Relay addresses the user may sign for. More than one allows a relay key rotation. */
-    POLYGON_GASLESS_RELAY_ADDRESSES: ['0x6465e47837DB340D8Ac465E2F58cD6c08b275965'],
+    /**
+     * @type {Array<{ contract: string, relays: string[] }>} The GaslessTransfer contracts and the relay addresses the
+     * user may sign for. Each relay submits to the contract of its deployment only, so the relay of a request selects
+     * the contract, and a relay must not be in more than one deployment. More than one relay of a deployment allows a
+     * relay key rotation.
+     */
+    POLYGON_GASLESS_DEPLOYMENTS: [{
+        contract: '0x7d049246587AB0f61C89482514e13cCE31AF89b3', // v3
+        relays: ['0xc897f4060C77A0D5854346C64fC60FaC0f98D1bf'],
+    }, {
+        contract: '0x5A3a650fCf35639153aA6bA9aa3e870DAED56199', // v3 preview
+        relays: ['0x6465e47837DB340D8Ac465E2F58cD6c08b275965'],
+    }],
     // The highest relay fee the user is asked to sign: 0.50 USDC/USDT. The contract does not cap the fee.
     POLYGON_GASLESS_MAX_ACCEPTABLE_FEE: '500000',
     /** @type {string[]} Contracts that cannot move tokens sent to them, in addition to the ones in this config. */

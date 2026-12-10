@@ -6,18 +6,37 @@
  * Gasless USDC and USDT0 transfers through the GaslessTransfer contract and the Nimiq relay, see
  * https://github.com/NimiqToolbox/gas-abstraction.
  *
- * The Keyguard pins the deployment in its config and never takes contract, relay or token domain details from the
- * calling app. Typed data is always built here from validated fields.
+ * The Keyguard pins the deployments in its config and never takes contract, relay or token domain details from the
+ * calling app. The relay of a request selects the deployment, and with it the contract, as each relay works with the
+ * contract of its deployment only. Typed data is always built here from validated fields.
  */
 class PolygonGasless { // eslint-disable-line no-unused-vars
     /**
-     * @returns {string}
+     * The configured deployments that have a contract and at least one relay.
+     *
+     * @returns {Array<{ contract: string, relays: string[] }>}
      */
-    static contract() {
-        if (!CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS || !CONFIG.POLYGON_GASLESS_RELAY_ADDRESSES.length) {
+    static deployments() {
+        const deployments = CONFIG.POLYGON_GASLESS_DEPLOYMENTS
+            .filter(({ contract, relays }) => !!contract && relays.length > 0);
+        if (!deployments.length) {
             throw new Errors.KeyguardError('Gasless Polygon transfers are not configured');
         }
-        return CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS;
+        return deployments;
+    }
+
+    /**
+     * The contract that the relay submits transfers to. A relay works with the contract of its deployment only.
+     *
+     * @param {string} relay
+     * @param {string} [name] The name of the transfer in the error message
+     * @returns {string}
+     */
+    static contract(relay, name = 'request') {
+        const deployment = PolygonGasless.deployments()
+            .find(({ relays }) => relays.some(pinned => pinned.toLowerCase() === relay.toLowerCase()));
+        if (!deployment) throw new Errors.InvalidRequestError(`${name}.relay is not a known relay`);
+        return deployment.contract;
     }
 
     /**
@@ -43,24 +62,23 @@ class PolygonGasless { // eslint-disable-line no-unused-vars
     }
 
     /**
-     * Checks that the relay is a pinned relay and the fee is within the fee the user is asked to sign at most. The
-     * contracts do not cap the fee.
+     * Checks that the relay is a pinned relay of a deployment and the fee is within the fee the user is asked to sign
+     * at most. The contracts do not cap the fee.
      *
      * @param {string} fee
      * @param {string} relay
      * @param {string} name
      */
     static checkFeeAndRelay(fee, relay, name) {
-        if (!CONFIG.POLYGON_GASLESS_RELAY_ADDRESSES.some(pinned => pinned.toLowerCase() === relay.toLowerCase())) {
-            throw new Errors.InvalidRequestError(`${name}.relay is not a known relay`);
-        }
+        PolygonGasless.contract(relay, name);
         if (BigInt(fee) > BigInt(CONFIG.POLYGON_GASLESS_MAX_ACCEPTABLE_FEE)) {
             throw new Errors.InvalidRequestError(`${name}.fee is above the highest acceptable fee`);
         }
     }
 
     /**
-     * Whether tokens sent to the address would be lost: the zero address, the tokens and Nimiq's contracts.
+     * Whether tokens sent to the address would be lost: the zero address, the tokens and Nimiq's contracts, including
+     * the contracts of all deployments.
      *
      * @param {string} address
      * @returns {boolean}
@@ -70,7 +88,7 @@ class PolygonGasless { // eslint-disable-line no-unused-vars
             ethers.constants.AddressZero,
             CONFIG.NATIVE_USDC_CONTRACT_ADDRESS,
             CONFIG.BRIDGED_USDT_CONTRACT_ADDRESS,
-            CONFIG.POLYGON_GASLESS_TRANSFER_CONTRACT_ADDRESS,
+            ...CONFIG.POLYGON_GASLESS_DEPLOYMENTS.map(({ contract }) => contract).filter(Boolean),
             ...CONFIG.POLYGON_GASLESS_DENIED_RECIPIENTS,
         ].some(denied => denied.toLowerCase() === address.toLowerCase());
     }
@@ -101,7 +119,7 @@ class PolygonGasless { // eslint-disable-line no-unused-vars
                 name: PolygonGasless.DOMAIN_NAME,
                 version: PolygonGasless.DOMAIN_VERSION,
                 chainId: CONFIG.POLYGON_CHAIN_ID,
-                verifyingContract: PolygonGasless.contract(),
+                verifyingContract: PolygonGasless.contract(request.relay),
             },
             types: PolygonGasless.TRANSFER_TYPES,
             message: {
