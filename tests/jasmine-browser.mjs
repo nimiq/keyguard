@@ -1,5 +1,6 @@
 // Configuration for jasmine-browser-runner, see https://jasmine.github.io/api/browser-runner/edge/Configuration.html
 import { globSync } from 'node:fs';
+import path from 'node:path';
 
 /**
  * Our source files are classic scripts which depend on each other via globals, and thus need to be loaded in a stable
@@ -13,7 +14,9 @@ function expand(patterns, filter = () => true) {
     /** @type {Set<string>} */
     const files = new Set();
     for (const pattern of patterns) {
-        for (const file of globSync(pattern).sort()) {
+        // Use forward slashes on Windows, too: the filter expects them, and jasmine-browser-runner's globbing reads
+        // backslashes as escape characters.
+        for (const file of globSync(pattern).map(match => match.replaceAll(path.sep, '/')).sort()) {
             if (filter(file)) files.add(file);
         }
     }
