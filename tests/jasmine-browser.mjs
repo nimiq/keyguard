@@ -2,6 +2,10 @@
 import { globSync } from 'node:fs';
 import path from 'node:path';
 
+// jasmine-browser-runner starts the browsers via selenium-webdriver, which runs Selenium Manager to find their drivers.
+// Opt out of the usage statistics it sends to plausible.io.
+process.env.SE_AVOID_STATS = 'true';
+
 /**
  * Our source files are classic scripts which depend on each other via globals, and thus need to be loaded in a stable
  * order. jasmine-browser-runner's globbing returns files in arbitrary order, therefore we expand the globs ourselves,

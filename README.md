@@ -18,7 +18,8 @@ Then you can:
 - serve the Keyguard locally with `yarn serve` (starts on port 8000).
 - run the build script with `yarn build [config]`.
 - run the tests in headless Firefox and Chrome with `yarn test` (or only one of them with `yarn test:firefox` or
-  `yarn test:chrome`).
+  `yarn test:chrome`). Selenium Manager downloads drivers (geckodriver, chromedriver) that are not on your PATH, and
+  browsers that are not installed, to `~/.cache/selenium`.
 - run the tests interactively in your browser of choice with `yarn test:serve`, for debugging.
 - run the typechecker with `yarn typecheck`.
 - run the typecheck file watcher with `yarn watch`.
