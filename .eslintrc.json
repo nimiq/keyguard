@@ -25,6 +25,18 @@
     "no-restricted-syntax": ["error", "ForInStatement", "LabeledStatement", "WithStatement"],
     "no-continue": ["off"],
     "no-nested-ternary": ["off"],
+    // Keep the checks of eslint-config-airbnb-base v13 (v15 allows e.g. `a ^ b & c`), adding `/` with `*`.
+    // `%` and `**` need parentheses with any other arithmetic operator, `*` and `/` with each other.
+    "no-mixed-operators": ["error", {
+      "groups": [
+        ["%", "**", "*", "/"], ["%", "**", "+"], ["%", "**", "-"],
+        ["&", "|", "^", "<<", ">>", ">>>"],
+        ["==", "!=", "===", "!==", ">", ">=", "<", "<="],
+        ["&&", "||"],
+        ["in", "instanceof"]
+      ],
+      "allowSamePrecedence": false
+    }],
     "require-jsdoc": ["error", {
       "require": {
         "FunctionDeclaration": true,
