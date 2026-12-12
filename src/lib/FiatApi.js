@@ -131,7 +131,7 @@ switch (FiatApi.Provider) { // eslint-disable-line default-case, -- no default t
         /**
          * Coingecko api url. Note that the origin must be whitelisted in the csp.
          */
-        FiatApi.API_URL = 'https://api.coingecko.com/api/v3';
+        FiatApi.API_URL = 'https://coingecko-proxy.je-cf9.workers.dev/api/v3';
 
         /**
          * Crypto currency tickers mapped to coingecko coin ids.

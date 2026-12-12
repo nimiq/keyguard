@@ -82,7 +82,7 @@ const {
  */
 const SHARED_CSP = [
     ['default-src', ["'self'", "'unsafe-eval'"]],
-    ['connect-src', ["'self'", 'https://api.coingecko.com']],
+    ['connect-src', ["'self'", 'https://coingecko-proxy.je-cf9.workers.dev']],
     ['img-src', ['http:', 'https:', 'blob:', 'data:']],
     ['child-src', ["'self'", 'blob:']],
     ['worker-src', ["'self'", 'blob:']],
