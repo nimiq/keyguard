@@ -29,28 +29,28 @@ function PolygonRequestParserMixin(clazz) { // eslint-disable-line no-unused-var
         }
 
         /**
+         * Only the 0x-prefixed form. ethers.isAddress also accepts legacy ICAP addresses, since ethers v6 even invalid
+         * values exceeding 160 bits, which we don't want to accept.
+         *
          * @param {unknown} address
          * @param {string} name
          * @returns {string}
          */
         parsePolygonAddress(address, name) {
-            if (typeof address !== 'string' || !ethers.isAddress(address)) {
+            if (typeof address !== 'string' || !/^0x[0-9a-fA-F]{40}$/.test(address) || !ethers.isAddress(address)) {
                 throw new Errors.InvalidRequestError(`${name} must be a valid Polygon address`);
             }
             return address;
         }
 
         /**
-         * Stricter than parsePolygonAddress: only the 0x-prefixed form, and returns the address with its checksum.
+         * Like parsePolygonAddress, but returns the address with its checksum.
          *
          * @param {unknown} address
          * @param {string} name
          * @returns {string}
          */
         parseChecksummedPolygonAddress(address, name) {
-            if (typeof address !== 'string' || !/^0x[0-9a-fA-F]{40}$/.test(address)) {
-                throw new Errors.InvalidRequestError(`${name} must be a valid Polygon address`);
-            }
             return ethers.getAddress(this.parsePolygonAddress(address, name));
         }
 
