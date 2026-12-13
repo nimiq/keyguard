@@ -31,7 +31,7 @@ class QrEncoder {
     static _createQRCode(text, level, version, quiet) {
         const qr = {};
 
-        const vqr = this.vendor_qrcode(version, level);
+        const vqr = this.vendorQrcode(version, level);
         vqr.addData(text);
         vqr.make();
 
@@ -309,7 +309,7 @@ QrEncoder.defaults = {
 
 };
 
-QrEncoder.vendor_qrcode = (function () {
+QrEncoder.vendorQrcode = (function () {
     // `qrcode` is the single public function defined by the `QR Code Generator`
     //---------------------------------------------------------------------
     //

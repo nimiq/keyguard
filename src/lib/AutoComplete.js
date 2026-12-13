@@ -67,7 +67,7 @@ class AutoComplete { // eslint-disable-line no-unused-vars
             that.autocompleteAttr = that.getAttribute('autocomplete');
             that.setAttribute('autocomplete', 'off');
             that.cache = {};
-            that.last_val = '';
+            that.lastVal = '';
 
             that.updateSC = /** @param {boolean} resize @param {Element} next */ (resize, next) => {
                 const rect = that.getBoundingClientRect();
@@ -123,7 +123,7 @@ class AutoComplete { // eslint-disable-line no-unused-vars
             }, that.sc);
 
             that.blurHandler = () => {
-                that.last_val = that.value;
+                that.lastVal = that.value;
                 that.sc.style.display = 'none';
                 setTimeout(() => { that.sc.style.display = 'none'; }, 350); // hide suggestions on fast input
             };
@@ -168,7 +168,7 @@ class AutoComplete { // eslint-disable-line no-unused-vars
                             that.value = next.getAttribute('data-val');
                         } else {
                             sel.className = sel.className.replace('selected', '');
-                            that.value = that.last_val; next = 0;
+                            that.value = that.lastVal; next = 0;
                         }
                     }
                     that.updateSC(0, next);
@@ -176,7 +176,7 @@ class AutoComplete { // eslint-disable-line no-unused-vars
                 }
                 // esc
                 if (key === 27) {
-                    that.value = that.last_val;
+                    that.value = that.lastVal;
                     that.sc.style.display = 'none';
                 } else if (key === 13 || key === 9 || key === 32) {
                     const sel = that.sc.querySelector('.autocomplete-suggestion.selected');
@@ -194,8 +194,8 @@ class AutoComplete { // eslint-disable-line no-unused-vars
                 if (!key || ((key < 35 || key > 40) && key !== 13 && key !== 27)) {
                     const val = that.value;
                     if (val.length >= o.minChars) {
-                        if (val !== that.last_val) {
-                            that.last_val = val;
+                        if (val !== that.lastVal) {
+                            that.lastVal = val;
                             clearTimeout(that.timer);
                             if (o.cache) {
                                 if (val in that.cache) { suggest(that.cache[val]); return; }
@@ -208,7 +208,7 @@ class AutoComplete { // eslint-disable-line no-unused-vars
                             that.timer = setTimeout(() => { o.source(val, suggest); }, o.delay);
                         }
                     } else {
-                        that.last_val = val;
+                        that.lastVal = val;
                         that.sc.style.display = 'none';
                     }
                 }
@@ -216,7 +216,7 @@ class AutoComplete { // eslint-disable-line no-unused-vars
             that.addEventListener('keyup', that.keyupHandler);
 
             that.focusHandler = /** @param {Event} e */ e => {
-                that.last_val = '\n';
+                that.lastVal = '\n';
                 that.keyupHandler(e);
             };
             if (!o.minChars) that.addEventListener('focus', that.focusHandler);

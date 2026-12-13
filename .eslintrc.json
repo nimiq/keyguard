@@ -19,6 +19,8 @@
     "no-param-reassign": ["off"],
     "no-plusplus": ["error", { "allowForLoopAfterthoughts": true }],
     "no-underscore-dangle": ["off"],
+    // ESLint 8 checks method names only with "properties": "always", which airbnb sets to "never".
+    "camelcase": ["error", { "properties": "always" }],
     "prefer-destructuring": ["off"],
     "no-console": ["off"],
     "no-warning-comments": ["warn"],

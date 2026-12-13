@@ -567,7 +567,7 @@ class SignSwap {
             const privKey = Nimiq.BufferUtils.toHex(
                 /** @type {Uint8Array} */ (refundKeyPair.privateKey),
             );
-            privateKeys.btc_refund = privKey;
+            privateKeys.btc_refund = privKey; // eslint-disable-line camelcase
 
             // Calculate and store refund address
             request.fund.refundAddress = bitcoinKey.deriveAddress(request.fund.refundKeyPath);
