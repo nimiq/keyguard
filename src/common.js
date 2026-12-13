@@ -31,11 +31,8 @@ if (navigator.serviceWorker) {
  * @returns {Promise<void>}
  */
 async function loadNimiq() {
-    // eslint-disable-next-line no-return-assign, no-async-promise-executor
-    return __nimiqLoaded || (__nimiqLoaded = new Promise(async resolve => {
-        await Nimiq.default(); // eslint-disable-line no-undef
-        resolve();
-    }));
+    // eslint-disable-next-line no-return-assign
+    return __nimiqLoaded || (__nimiqLoaded = Nimiq.default().then(() => {}));
 }
 
 /**
@@ -57,8 +54,13 @@ async function runKeyguard(RequestApiClass, opts) { // eslint-disable-line no-un
     /** @type {Options} */
     const options = Object.assign(defaultOptions, opts);
 
+    /** @type {Error?} */
+    let nimiqLoadError = null;
     if (options.loadNimiq) {
-        await loadNimiq();
+        // If core fails to load, the request is answered with this error.
+        nimiqLoadError = await loadNimiq()
+            .then(() => null)
+            .catch(error => error);
     }
 
     // If user navigates back to loading screen, skip it
@@ -105,9 +107,20 @@ async function runKeyguard(RequestApiClass, opts) { // eslint-disable-line no-un
 
     window.rpcServer = new RpcServer(CONFIG.ALLOWED_ORIGIN);
 
+    /**
+     * Answers a request with the error from loading the core. It declares the parameters of the request handlers,
+     * because the RpcServer refuses requests with more arguments than the handler has parameters.
+     *
+     * @param {RpcState} state
+     * @param {unknown} [request]
+     */
+    const rejectWithNimiqLoadError = async (state, request) => { // eslint-disable-line no-unused-vars
+        throw nimiqLoadError;
+    };
+
     options.whitelist.forEach(/** @param {string} method */ method => {
         // @ts-expect-error (Element implicitly has an 'any' type because type 'TopLevelApi' has no index signature.)
-        window.rpcServer.onRequest(method, api[method].bind(api));
+        window.rpcServer.onRequest(method, nimiqLoadError ? rejectWithNimiqLoadError : api[method].bind(api));
     });
 
     const handledRedirectRequest = window.rpcServer.init();
