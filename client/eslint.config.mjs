@@ -15,6 +15,7 @@ export default defineConfig(
             eslint.configs.recommended,
             tseslint.configs.recommended,
         ],
+        linterOptions: { reportUnusedDisableDirectives: 'error' },
         plugins: {
             '@stylistic': stylistic,
         },

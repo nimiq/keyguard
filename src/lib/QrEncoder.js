@@ -1,4 +1,4 @@
-/* eslint-disable block-scoped-var, no-var, vars-on-top, no-redeclare, eqeqeq, no-continue, func-names, no-bitwise, no-mixed-operators, valid-jsdoc, no-use-before-define, max-len, no-nested-ternary */
+/* eslint-disable block-scoped-var, no-var, vars-on-top, no-redeclare, eqeqeq, func-names, no-bitwise, no-mixed-operators, valid-jsdoc, no-use-before-define, max-len */
 
 class QrEncoder {
     /**
@@ -1528,5 +1528,5 @@ QrEncoder.vendorQrcode = (function () {
         return qrcode;
     }());
 
-    return qrcode; // eslint-disable-line no-undef
+    return qrcode;
 }());

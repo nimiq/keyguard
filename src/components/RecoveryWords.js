@@ -153,7 +153,7 @@ class RecoveryWords extends Observable {
         } catch (error) {
             const errorMessage = error instanceof Error ? error.message : String(error);
             if (errorMessage !== 'Invalid checksum') {
-                console.error(error); // eslint-disable-line no-console
+                console.error(error);
             } else {
                 // wrong words
                 if (this._mnemonic) this._mnemonic = null;

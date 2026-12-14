@@ -29,7 +29,7 @@ const FIAT_API_PROVIDER_URLS = {
 };
 const FIAT_API_PROVIDER_URL = FIAT_API_PROVIDER_URLS[FiatApi.Provider];
 
-class PaymentInfoLine { // eslint-disable-line no-unused-vars
+class PaymentInfoLine {
     /**
      * @param {PaymentInfo} paymentInfo
      * @param {?HTMLElement} [$el]

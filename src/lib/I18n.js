@@ -6,7 +6,7 @@
  * @typedef {{[language: string]: {[id: string]: string}}} dict
  */
 
-class I18n { // eslint-disable-line no-unused-vars
+class I18n {
     /**
      * @param {dict} dictionary - Dictionary of all languages and phrases
      * @param {string} fallbackLanguage - Language to be used if no translation for the current language can be found
@@ -237,7 +237,6 @@ class I18n { // eslint-disable-line no-unused-vars
         const languageToUse = this.getClosestSupportedLanguage(language);
 
         if (languageToUse !== language) {
-            // eslint-disable-next-line no-console
             console.warn(`Language ${language} not supported, using ${languageToUse} instead.`);
         }
 
