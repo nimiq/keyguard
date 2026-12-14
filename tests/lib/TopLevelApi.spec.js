@@ -1,8 +1,7 @@
 /* global TopLevelApi */
 
-describe("TopLevelApi", function () {
-
-    it("can detect migration cookie", function () {
+describe('TopLevelApi', () => {
+    it('can detect migration cookie', () => {
         expect(TopLevelApi['_hasMigrateFlag']()).toBe(false);
 
         // Set migrate cookie

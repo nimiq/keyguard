@@ -34,14 +34,12 @@ class TabWidthSelector extends Observable {
         $el = $el || document.createElement('div');
         $el.classList.add('tab-width-selector');
 
-        /* eslint-disable max-len */
         $el.innerHTML = TemplateTags.noVars`
             <span data-i18n="tab-width-selector-label">Tab Width</span>
             <button class="nq-button-s" data-width="2">2</button>
             <button class="nq-button-s" data-width="4">4</button>
             <button class="nq-button-s" data-width="8">8</button>
         `;
-        /* eslint-enable max-len */
 
         I18n.translateDom($el);
         return $el;

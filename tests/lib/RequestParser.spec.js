@@ -2,6 +2,7 @@
 /* global RequestParser */
 /* global Dummy */
 /* global Errors */
+/* global Utf8Tools */
 
 describe('RequestParser', () => {
     it('can parse appName', () => {
@@ -9,7 +10,7 @@ describe('RequestParser', () => {
 
         expect(() => requestParser.parseAppName(undefined)).toThrow();
         expect(() => requestParser.parseAppName(5)).toThrow();
-        expect(() => requestParser.parseAppName({appName: 'Ein Test'})).toThrow();
+        expect(() => requestParser.parseAppName({ appName: 'Ein Test' })).toThrow();
         const appName = 'Ein Test';
         expect(requestParser.parseAppName(appName)).toEqual(appName);
     });
@@ -19,7 +20,7 @@ describe('RequestParser', () => {
 
         expect(() => requestParser.parsePath(undefined, '1')).toThrow();
         expect(() => requestParser.parsePath(5, '2')).toThrow();
-        expect(() => requestParser.parsePath({path: 'A test'}, '3')).toThrow();
+        expect(() => requestParser.parsePath({ path: 'A test' }, '3')).toThrow();
         expect(() => requestParser.parsePath('A test', '4')).toThrow();
         const path = "m/44'/242'/0'/6'";
         expect(requestParser.parsePath(path, '5')).toEqual(path);
@@ -30,10 +31,10 @@ describe('RequestParser', () => {
 
         expect(() => requestParser.parsePathsArray(undefined, '1')).toThrow();
         expect(() => requestParser.parsePathsArray(5, '1')).toThrow();
-        expect(() => requestParser.parsePathsArray({something: 5}, '1')).toThrow();
+        expect(() => requestParser.parsePathsArray({ something: 5 }, '1')).toThrow();
         expect(() => requestParser.parsePathsArray([], '1')).toThrow();
         expect(() => requestParser.parsePathsArray(['something'], '1')).toThrow();
-        const paths = ["m/44'/242'/0'/6'","m/44'/242'/0'/6'"];
+        const paths = ["m/44'/242'/0'/6'", "m/44'/242'/0'/6'"];
         expect(requestParser.parsePathsArray(paths, '1')).toEqual(paths);
     });
 
@@ -55,29 +56,29 @@ describe('RequestParser', () => {
         let error;
 
         try {
-            const x = await requestParser.parseKeyId(undefined);
-        } catch(e) {
+            await requestParser.parseKeyId(undefined);
+        } catch (e) {
             error = e;
         }
         expect(error).toEqual(new Errors.InvalidRequestError('keyId must be a string'));
 
         try {
-            const x = await requestParser.parseKeyId({keyId:75});
-        } catch(e) {
+            await requestParser.parseKeyId({ keyId: 75 });
+        } catch (e) {
             error = e;
         }
         expect(error).toEqual(new Errors.InvalidRequestError('keyId must be a string'));
 
         try {
-            const x = await requestParser.parseKeyId(99999);
-        } catch(e) {
+            await requestParser.parseKeyId(99999);
+        } catch (e) {
             error = e;
         }
         expect(error).toEqual(new Errors.InvalidRequestError('keyId must be a string'));
 
         try {
-            const x = await requestParser.parseKeyId('string');
-        } catch(e) {
+            await requestParser.parseKeyId('string');
+        } catch (e) {
             error = e;
         }
         expect(error).toEqual(new Errors.KeyNotFoundError());
@@ -92,13 +93,13 @@ describe('RequestParser', () => {
         const requestParser = new RequestParser();
 
         expect(() => requestParser.parseIndicesArray(undefined)).toThrow();
-        expect(() => requestParser.parseIndicesArray({x: 7})).toThrow();
+        expect(() => requestParser.parseIndicesArray({ x: 7 })).toThrow();
         expect(() => requestParser.parseIndicesArray('ThisIsNotAnArray')).toThrow();
         expect(() => requestParser.parseIndicesArray(9)).toThrow();
         expect(() => requestParser.parseIndicesArray([])).toThrow();
-        expect(() => requestParser.parseIndicesArray([1,2,3,4,5])).toThrow();
-        expect(() => requestParser.parseIndicesArray(["1","2","3"])).toThrow();
-        const indicesArray = ["1'","2'","3'"];
+        expect(() => requestParser.parseIndicesArray([1, 2, 3, 4, 5])).toThrow();
+        expect(() => requestParser.parseIndicesArray(['1', '2', '3'])).toThrow();
+        const indicesArray = ["1'", "2'", "3'"];
         expect(requestParser.parseIndicesArray(indicesArray)).toEqual(indicesArray);
     });
 
@@ -109,6 +110,7 @@ describe('RequestParser', () => {
         expect(() => requestParser.parseTransaction(5)).toThrow();
         expect(() => requestParser.parseTransaction({})).toThrow();
 
+        /* eslint-disable max-len */
         const transaction = {
             recipientData: new Uint8Array([84, 104, 97, 110, 107, 32, 121, 111, 117, 32, 102, 111, 114, 32, 115, 104, 111, 112, 112, 105, 110, 103, 32, 97, 116, 32, 115, 104, 111, 112, 46, 110, 105, 109, 105, 113, 46, 99, 111, 109, 32, 40, 72, 51, 88, 67, 48, 68, 41]),
             fee: 0,
@@ -121,11 +123,11 @@ describe('RequestParser', () => {
 
         const parsed = requestParser.parseTransaction(transaction);
         const expected = new Nimiq.Transaction(
-            new Nimiq.Address(new Uint8Array([238, 61, 13, 183, 158, 200, 247, 106, 130, 61, 9, 123, 134, 82, 60, 95, 16, 71, 39, 70])), //sender
+            new Nimiq.Address(new Uint8Array([238, 61, 13, 183, 158, 200, 247, 106, 130, 61, 9, 123, 134, 82, 60, 95, 16, 71, 39, 70])), // sender
             Nimiq.AccountType.Basic, // senderType
             new Uint8Array(0),
             new Nimiq.Address(new Uint8Array([225, 253, 0, 255, 238, 105, 158, 173, 122, 16, 27, 203, 31, 16, 3, 178, 231, 105, 81, 188])), // recipient
-            Nimiq.AccountType.Basic, //recipientType
+            Nimiq.AccountType.Basic, // recipientType
             new Uint8Array([84, 104, 97, 110, 107, 32, 121, 111, 117, 32, 102, 111, 114, 32, 115, 104, 111, 112, 112, 105, 110, 103, 32, 97, 116, 32, 115, 104, 111, 112, 46, 110, 105, 109, 105, 113, 46, 99, 111, 109, 32, 40, 72, 51, 88, 67, 48, 68, 41]), // recipientData
             545000000n, // value
             0n, // fee
@@ -133,6 +135,7 @@ describe('RequestParser', () => {
             176450, // validityStartHeight
             5, // networkId
         );
+        /* eslint-enable max-len */
         expect(parsed.sender.equals(expected.sender)).toBe(true);
         expect(parsed.senderType).toBe(expected.senderType);
         expect(parsed.senderData).toEqual(expected.senderData);
@@ -147,7 +150,7 @@ describe('RequestParser', () => {
 
         const sender = transaction.sender;
         transaction.sender = transaction.recipient;
-        expect( () => requestParser.parseTransaction(transaction)).toThrow();
+        expect(() => requestParser.parseTransaction(transaction)).toThrow();
 
         transaction.sender = sender; // in case some tests need to be added
         // rest should be thrown (and tested) by core.
@@ -159,6 +162,7 @@ describe('RequestParser', () => {
         const refundAddress = 'eb933bf41fdcc9bc2ebf439305a0b2c64d5aea34';
         // Same HTLC data as the NIM HTLC test vector in HtlcUtils.spec.js:
         // refund address + redeem address + hash algorithm + hash root + hash count + timeout
+        // eslint-disable-next-line max-len
         const htlcData = `${refundAddress}df2953459bb18ca54537e55fef20144bc35816280309534fd599fcfd6ca4a0b02e93ca1b93e7c6275cb496b156fa20d950b7a7120c010000000051b72c98`;
         const transaction = {
             sender: Nimiq.BufferUtils.fromHex(refundAddress),
@@ -249,8 +253,10 @@ describe('RequestParser', () => {
         expect(() => requestParser.parseMessage(undefined)).toThrow();
         expect(() => requestParser.parseMessage(5)).toThrow();
         expect(() => requestParser.parseMessage({})).toThrow();
+        // eslint-disable-next-line max-len
         expect(() => requestParser.parseMessage(Utf8Tools.utf8ByteArrayToString(new Uint8Array([72, 101, 108, 108, 111, 0, 32, 87, 111, 114, 108, 100, 33])))).toThrow(); // 'Hello World!' with a zero byte in the middle
         expect(requestParser.parseMessage('Sign this message!')).toEqual('Sign this message!');
+        // eslint-disable-next-line max-len
         const message = new Uint8Array([238, 61, 13, 183, 158, 200, 247, 106, 130, 61, 9, 123, 134, 82, 60, 95, 16, 71, 39, 70]);
         expect(requestParser.parseMessage(message)).toEqual(message);
     });
@@ -268,9 +274,11 @@ describe('RequestParser', () => {
             ['http://nimiq.com', 'http://nimiq.com'],
             ['https://nimiq.com/some/path/some/where/index.html?foo=bar', 'https://nimiq.com'],
             // The following two tests are not possible in headless browsers, as they don't know extension protocols
+            /* eslint-disable max-len */
             // ['chrome-extension://cjpalhdlnbpafiamejdnhcphjbkeiagm/dashboard.html', 'chrome-extension://cjpalhdlnbpafiamejdnhcphjbkeiagm'],
             // ['moz-extension://cjpalhdlnbpafiamejdnhcphjbkeiagm/dashboard.html', 'moz-extension://cjpalhdlnbpafiamejdnhcphjbkeiagm'],
-        ]
+            /* eslint-enable max-len */
+        ];
         for (const vector of vectors) {
             expect(requestParser.parseShopOrigin(vector[0])).toEqual(vector[1]);
         }
@@ -287,15 +295,18 @@ describe('RequestParser', () => {
         expect(requestParser.parseLogoUrl(undefined, true, 'shopLogoUrl')).toBe(undefined);
 
         // Test allowEmpty = false
-        expect(() => requestParser.parseLogoUrl('http://exampleshop.com/image.png', false, 'shopLogoUrl')).not.toThrow();
+        expect(() => requestParser.parseLogoUrl('http://exampleshop.com/image.png', false, 'shopLogoUrl'))
+            .not.toThrow();
         expect(() => requestParser.parseLogoUrl(undefined, false, 'shopLogoUrl')).toThrow();
 
         const vectors = [
             ['http://exampleshop.com/image.png', 'http://exampleshop.com/image.png'],
+            /* eslint-disable max-len */
             ['https://nimiq.com/some/path/some/where/index.jpg?foo=bar', 'https://nimiq.com/some/path/some/where/index.jpg?foo=bar'],
             ['chrome-extension://cjpalhdlnbpafiamejdnhcphjbkeiagm/logo.jpg', 'chrome-extension://cjpalhdlnbpafiamejdnhcphjbkeiagm/logo.jpg'],
             ['moz-extension://cjpalhdlnbpafiamejdnhcphjbkeiagm/logo.jpg', 'moz-extension://cjpalhdlnbpafiamejdnhcphjbkeiagm/logo.jpg'],
-        ]
+            /* eslint-enable max-len */
+        ];
         for (const vector of vectors) {
             const parsedUrl = /** @type {URL} */ (requestParser.parseLogoUrl(vector[0], true, 'shopLogoUrl'));
             expect(parsedUrl.href).toEqual(vector[1]);

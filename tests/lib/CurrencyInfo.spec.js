@@ -1,4 +1,3 @@
-/* global describe, it, expect */
 /* global CurrencyInfo */
 /* global FiatApi */
 
@@ -55,7 +54,7 @@ describe('CurrencyInfo', () => {
         const supportedLanguages = Intl.NumberFormat.supportedLocalesOf(possibleLanguages);
         if (supportedLanguages.length <= 1) return; // nothing to compare
 
-        const generatedNames = new Set(supportedLanguages.map((lang) => new CurrencyInfo('eur', lang).name));
+        const generatedNames = new Set(supportedLanguages.map(lang => new CurrencyInfo('eur', lang).name));
         expect(generatedNames.size).toBeGreaterThan(1);
     });
 
@@ -72,9 +71,9 @@ describe('CurrencyInfo', () => {
         // Simplified and adapted from https://stackoverflow.com/a/14824756.
         // Note that this rtl detection is incomplete but good enough for our needs.
         const rightToLeftDetectionRegex = /[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/;
-        expect(rtlLanguages.some((lang) => rightToLeftDetectionRegex.test(new CurrencyInfo('aed', lang).name)))
+        expect(rtlLanguages.some(lang => rightToLeftDetectionRegex.test(new CurrencyInfo('aed', lang).name)))
             .toBeTruthy();
-        expect(rtlLanguages.some((lang) => rightToLeftDetectionRegex.test(new CurrencyInfo('aed', lang).symbol)))
+        expect(rtlLanguages.some(lang => rightToLeftDetectionRegex.test(new CurrencyInfo('aed', lang).symbol)))
             .toBeTruthy();
     });
 });

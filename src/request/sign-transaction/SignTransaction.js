@@ -100,13 +100,11 @@ class SignTransaction {
             accountLabel: request.keyLabel || null,
         };
         const recipientAddress = transaction.recipient.toUserFriendlyAddress();
-        /* eslint-disable no-nested-ternary */
         const recipientLabel = 'shopOrigin' in request && !!request.shopOrigin
             ? request.shopOrigin.split('://')[1]
             : 'recipientLabel' in request && !!request.recipientLabel
                 ? request.recipientLabel
                 : null;
-        /* eslint-enable no-nested-ternary */
         const recipientImage = 'shopLogoUrl' in request && !!request.shopLogoUrl
             ? request.shopLogoUrl
             : null;

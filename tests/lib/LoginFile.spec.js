@@ -3,9 +3,9 @@
 /* global LoginFile */
 /* global QrScanner */
 /* global Utf8Tools */
+/* global I18n */
 
 describe('LoginFile', () => {
-
     beforeAll(() => {
         I18n.initialize(window.TRANSLATIONS, 'en');
     });
@@ -13,7 +13,7 @@ describe('LoginFile', () => {
     it('can generate a Login File', async () => {
         const entropy = new Nimiq.Entropy(Dummy.keys[0]);
 
-        self.NIMIQ_IQONS_SVG_PATH = '/__src__/src/assets/Iqons.min.svg';
+        window.NIMIQ_IQONS_SVG_PATH = '/__src__/src/assets/Iqons.min.svg';
 
         const loginFile1 = new LoginFile(entropy.toBase64());
         const loginFile2 = new LoginFile(entropy.toBase64(), undefined, 'My labelled account');

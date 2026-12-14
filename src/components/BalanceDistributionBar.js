@@ -88,7 +88,7 @@ class BalanceDistributionBar { // eslint-disable-line no-unused-vars
      * @param {number} totalBalance
      * @returns {HTMLDivElement}
      */
-    _createBar(data, totalBalance) { // eslint-disable-line no-inner-declarations
+    _createBar(data, totalBalance) {
         const $bar = document.createElement('div');
         $bar.classList.add('bar', data.backgroundClass);
         $bar.classList.toggle('active', data.active);

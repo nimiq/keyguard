@@ -210,7 +210,8 @@ describe('PolygonGasless', () => {
                 CONFIG.POLYGON_GASLESS_DEPLOYMENTS = unconfigured;
                 expect(() => PolygonGasless.deployments()).toThrowError(Errors.KeyguardError);
                 expect(() => PolygonGasless.contract(relays[0])).toThrowError(Errors.KeyguardError);
-                expect(() => SignPolygonTransactionApi.createTransferRequest(fields)).toThrowError(Errors.KeyguardError);
+                expect(() => SignPolygonTransactionApi.createTransferRequest(fields))
+                    .toThrowError(Errors.KeyguardError);
             }
         } finally {
             CONFIG.POLYGON_GASLESS_DEPLOYMENTS = deployments;
@@ -328,7 +329,10 @@ describe('PolygonGasless', () => {
         it('denies the USDC.e token as a recipient on Polygon mainnet', async () => {
             Object.assign(CONFIG, await loadConfig('mainnet'));
 
-            /** @param {string} to */
+            /**
+             * @param {string} to
+             * @returns {KeyguardRequest.PolygonGaslessTransferRequest}
+             */
             const parse = to => SignPolygonTransactionApi.createTransferRequest(
                 parser().parseGaslessTransfer(transfer(SENDER, { to }), 'request'),
             );

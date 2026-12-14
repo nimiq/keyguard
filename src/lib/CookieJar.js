@@ -1,7 +1,7 @@
 /* global KeyInfo */
 /* global Errors */
 
-class CookieJar { // eslint-disable-line no-unused-vars
+class CookieJar {
     /**
      * @param {string} name
      * @param {string} value

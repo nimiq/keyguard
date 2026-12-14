@@ -45,11 +45,9 @@ class SignBtcTransaction {
         const $recipientAddress = /** @type {HTMLLinkElement} */ (this.$el.querySelector('#address'));
 
         const recipientAddress = recipientOutput.address;
-        /* eslint-disable no-nested-ternary */
         const recipientLabel = 'shopOrigin' in request && !!request.shopOrigin
             ? request.shopOrigin.split('://')[1]
             : request.recipientOutput.label || null;
-        /* eslint-enable no-nested-ternary */
         const recipientImage = 'shopLogoUrl' in request && !!request.shopLogoUrl
             ? request.shopLogoUrl
             : null;
@@ -265,7 +263,6 @@ class SignBtcTransaction {
                         break;
                     case 'htlc-redeem':
                     case 'htlc-refund':
-                        // eslint-disable-next-line no-loop-func
                         psbt.finalizeInput(i, (
                             /** @type {number} */ inputIndex,
                             /** @type {BitcoinJSTypes.PsbtInput} */ input,

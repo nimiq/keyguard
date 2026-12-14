@@ -10,7 +10,7 @@
  * calling app. The relay of a request selects the deployment, and with it the contract, as each relay works with the
  * contract of its deployment only. Typed data is always built here from validated fields.
  */
-class PolygonGasless { // eslint-disable-line no-unused-vars
+class PolygonGasless {
     /**
      * The configured deployments that have a contract and at least one relay.
      *

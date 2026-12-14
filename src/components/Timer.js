@@ -119,7 +119,7 @@ class Timer extends Observable {
         const updatesPerTimeStep = 2; // multiple times per time step to avoid skipping a step by a delayed interval
         let timeStep = 1000; // starting with seconds
         let maxInterval = timeStep / updatesPerTimeStep;
-        for (const { factor } of Timer.TIME_STEPS) { // eslint-disable-line no-restricted-syntax
+        for (const { factor } of Timer.TIME_STEPS) {
             const nextTimeStep = timeStep * factor;
             const nextMaxInterval = nextTimeStep / updatesPerTimeStep;
             const nextInterval = Math.min(nextMaxInterval, Math.max(minInterval, totalTime / steps));
@@ -222,7 +222,7 @@ class Timer extends Observable {
         // find appropriate unit, starting with second
         let resultTime = this._timeLeft / 1000;
         let resultUnit = 'second';
-        for (const { unit, factor } of Timer.TIME_STEPS) { // eslint-disable-line no-restricted-syntax
+        for (const { unit, factor } of Timer.TIME_STEPS) {
             if (resultTime / factor < 1) break;
             resultTime /= factor;
             resultUnit = unit;
