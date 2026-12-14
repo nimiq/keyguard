@@ -36,7 +36,12 @@ describe('MultisigSessionStore', () => {
     describe('decide', () => {
         const { decide, Decision } = MultisigSessionStore;
         /** @type {MultisigSessionStore.SessionRecord} */
-        const unused = { stateHash: '01', inputsHash: null, usedAt: null, pruneAfter: 0 };
+        const unused = {
+            stateHash: '01',
+            inputsHash: null,
+            usedAt: null,
+            pruneAfter: 0,
+        };
         /**
          * @param {Uint8Array} hash
          * @returns {MultisigSessionStore.SessionRecord}

@@ -90,6 +90,11 @@ describe('Multisig signing rounds', () => {
         ];
     }
 
+    /** @returns {Promise<boolean>} */
+    async function neverAsked() {
+        throw new Error('Unexpectedly asked for confirmation');
+    }
+
     /**
      * Round 2.
      *
@@ -107,11 +112,6 @@ describe('Multisig signing rounds', () => {
             signers,
             state: session.state,
         }, store, confirmForeignSession);
-    }
-
-    /** @returns {Promise<boolean>} */
-    async function neverAsked() {
-        throw new Error('Unexpectedly asked for confirmation');
     }
 
     /**
@@ -266,7 +266,6 @@ describe('Multisig signing rounds', () => {
                 const error = await errorOf(decide(session, signersOf(session, generateCommitments())));
                 expect(error && error.message).toBe(SignMultisigTransaction.UNKNOWN_SESSION_ERROR);
             });
-
         });
     });
 

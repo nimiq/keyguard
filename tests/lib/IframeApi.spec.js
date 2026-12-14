@@ -104,8 +104,8 @@ describe('IframeApi', () => {
 
         // check that keys have been copied correctly
         const ids = (await KeyStore.instance.list()).map(record => record.id);
-        for (let id of ids) {
-            const keyRecord = await KeyStore.instance.getPlain(id);
+        for (const id of ids) {
+            const keyRecord = await KeyStore.instance.getPlain(id); // eslint-disable-line no-await-in-loop
             const expectedKeyRecord = /** @type {KeyRecord} */(Dummy.keyRecords().find(record => record.id === id));
             expect(keyRecord).toEqual(expectedKeyRecord);
         }
