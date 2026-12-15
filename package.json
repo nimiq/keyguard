@@ -6,7 +6,7 @@
     "pre": "yarn i18n:build-dictionary && test -e src/lib/bitcoin/BitcoinJS.js || yarn build:bitcoinjs",
     "serve": "yarn pre && node serve.js",
     "build": "yarn pre && tools/build.sh",
-    "build:bitcoinjs": "esbuild tools/bitcoinjs-parts.js --bundle --format=iife --global-name=BitcoinJS --platform=browser --target=es2021 --minify --sourcemap --log-level=warning --outfile=src/lib/bitcoin/BitcoinJS.js",
+    "build:bitcoinjs": "esbuild tools/bitcoinjs-parts.js --bundle --format=iife --platform=browser --target=es2021 --minify --sourcemap --log-level=warning --outfile=src/lib/bitcoin/BitcoinJS.js",
     "test": "yarn test:firefox && yarn test:chrome",
     "test:firefox": "jasmine-browser-runner runSpecs --config=tests/jasmine-browser.mjs --browser=headlessFirefox",
     "test:chrome": "jasmine-browser-runner runSpecs --config=tests/jasmine-browser.mjs --browser=headlessChrome",

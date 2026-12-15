@@ -9,7 +9,7 @@ export type { PsbtInput } from '../node_modules/bip174';
 export as namespace BitcoinJSTypes;
 
 declare global {
-    // As exported by tools/bitcoinjs-parts.js
+    // As set by tools/bitcoinjs-parts.js
     const BitcoinJS: Pick<typeof _BitcoinJS, 'networks' | 'payments' | 'address' | 'script' | 'Psbt'> & {
         bip32: BIP32API,
         ECPair: ECPairAPI,
