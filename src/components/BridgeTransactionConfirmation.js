@@ -52,10 +52,11 @@ class BridgeTransactionConfirmation { // eslint-disable-line no-unused-vars
      * @param {string} selector
      * @param {Nimiq.Address} address
      * @param {string} [label]
+     * @param {URL} [imageUrl] - Shown instead of the identicon
      */
-    _renderNimiqAddress(selector, address, label) {
+    _renderNimiqAddress(selector, address, label, imageUrl) {
         const $address = /** @type {HTMLElement} */ (this.$el.querySelector(selector));
-        const addressInfo = new AddressInfo({ userFriendlyAddress: address.toUserFriendlyAddress(), label });
+        const addressInfo = new AddressInfo({ userFriendlyAddress: address.toUserFriendlyAddress(), label, imageUrl });
         addressInfo.renderTo($address);
         $address.addEventListener('click', () => {
             addressInfo.renderTo(

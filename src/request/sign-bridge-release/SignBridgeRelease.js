@@ -16,7 +16,12 @@ class SignBridgeRelease extends BridgeTransactionConfirmation { // eslint-disabl
         const $headline = /** @type {HTMLElement} */ (this.$el.querySelector('#headline'));
         $headline.textContent = I18n.translatePhrase('sign-bridge-release-heading', { chain: bridge.evmChainName });
 
-        this._renderNimiqAddress('.accounts .sender', transaction.sender, bridge.evmChainName);
+        this._renderNimiqAddress(
+            '.accounts .sender',
+            transaction.sender,
+            I18n.translatePhrase('sign-bridge-release-sender'),
+            new URL('../../assets/icons/bridge.svg', window.location.href),
+        );
         this._renderNimiqAddress('.accounts .recipient', transaction.recipient, request.recipientLabel);
 
         const $value = /** @type {HTMLElement} */ (this.$el.querySelector('#value'));

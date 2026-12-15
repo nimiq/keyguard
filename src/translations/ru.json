@@ -116,6 +116,7 @@
     "sign-bridge-lock-heading": "Bridge to {chain}",
     "sign-bridge-lock-notice": "Only bridge to an address you control. This can't be undone.",
     "sign-bridge-release-heading": "Bridge from {chain}",
+    "sign-bridge-release-sender": "Bridge Contract",
     "sign-bridge-release-fee": "{fee} NIM fee deducted from {amount} NIM",
 
     "sign-msg-heading": "Подписать сообщение",
