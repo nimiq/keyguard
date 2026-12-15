@@ -162,8 +162,8 @@ fi
 # Before writing any files, verify integrity of Ethers lib
 output "🧐  Validating EthersJS file integrity"
 
-# For ethers v6.17.0
-ethersjs_hashsum="75aec6f3e89830869707094353bcd97d99ec2bced13ac2b21d98f3d1244fac37  node_modules/ethers/dist/ethers.umd.js"
+# For ethers v6.17.0, bundled with esbuild v0.28.2
+ethersjs_hashsum="5bcf2e8fdf803c79297d74007fc3df07d8239c8875a125c868c5831f4b2475e7  src/lib/polygon/EthersJS.js"
 if ! echo "$ethersjs_hashsum" | ${SHA256SUM} --check --strict -; then
     output "💥  EthersJS file integrity check failed!"
     exit 1;
@@ -271,7 +271,7 @@ done
 
 replace_icon_sprite_url dist/request/$JS_TOPLEVEL_BUNDLE
 
-# drop the sourceMappingURL comments of BitcoinJS.js and ethers.umd.js, because their source maps are not deployed, and
+# drop the sourceMappingURL comments of BitcoinJS.js and EthersJS.js, because their source maps are not deployed, and
 # their line numbers would also be off due to files concatenated before them.
 
 echo "'use strict';" > dist/request/$JS_BITCOIN_BUNDLE

@@ -37,7 +37,7 @@ export default {
         'src/lib/*.js', // Force load of lib files before components and common.js
         'src/request/TopLevelApi.js', // Force load of TopLevelApi before BitcoinEnabledTopLevelApi
         'src/lib/bitcoin/*.js',
-        'node_modules/ethers/dist/ethers.umd.js',
+        'src/lib/polygon/*.js',
         'src/components/BackupCodesIllustrationBase.js', // Force load of parent class before others that extend it
         'src/**/*.js',
     ], file => !/^src\/(config\/config\.(?!local\.)[^/]+\.js|request\/.+\/index\.js|redirect\.js)$/.test(file)),

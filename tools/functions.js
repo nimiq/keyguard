@@ -98,8 +98,7 @@ function findDependencies(startFile, class2Path, deps) {
         const depPath = class2Path.get(dep);
         if (!depPath) throw new Error(`Unknown dependency ${dep} referenced from ${startFile}`);
 
-        // Third-party libraries do not depend on Keyguard classes, but their comments can look like global definitions
-        // (ethers v6: "the currently registered global getUrl").
+        // Third-party libraries do not depend on Keyguard classes, but their comments can look like global definitions.
         if (depPath.startsWith('node_modules/')) return;
 
         // deps are passed by reference
