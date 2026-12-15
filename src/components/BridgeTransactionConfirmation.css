@@ -16,6 +16,7 @@
 
 #confirm-bridge-transaction .value-fee-data {
     display: flex;
+    margin-top: 1.5rem;
     flex-direction: column;
     justify-content: center;
     align-items: center;
@@ -144,5 +145,6 @@
     margin-top: 1.5rem;
     font-weight: 600;
     text-align: center;
+    text-wrap: balance;
     color: var(--nimiq-orange);
 }
