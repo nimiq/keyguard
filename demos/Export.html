@@ -43,7 +43,6 @@
     </div>
     <button class="bip39">Export (BIP39)</button>
     <button class="legacy">Export (Legacy)</button>
-    <button class="unencrypted">Export (unencrypted)</button>
     <br>The password is 1234567890.
     <br><br>
     <textarea id="result" rows=20 cols=60></textarea>
@@ -59,7 +58,7 @@
     redirectClient.onResponse('request', onRequestResult, onRequestError);
     await redirectClient.init();
 
-    for (const keyType of ['bip39', 'legacy', 'unencrypted']) {
+    for (const keyType of ['bip39', 'legacy']) {
         document.querySelector(`.${keyType}`).addEventListener('click', async () => {
             const keyId = await createTemporaryKey(keyType);
             await requestExport(keyId);
@@ -67,7 +66,7 @@
     }
 
     /**
-     * @param {'bip39' | 'legacy' | 'unencrypted'} type
+     * @param {'bip39' | 'legacy'} type
      * @returns {Promise<string>}
      */
     async function createTemporaryKey(type) {
@@ -76,9 +75,7 @@
         const secret = type !== 'legacy'
             ? Nimiq.Entropy.generate()
             : Nimiq.PrivateKey.generate();
-        const password = type !== 'unencrypted'
-            ? Nimiq.BufferUtils.fromUtf8('1234567890')
-            : undefined;
+        const password = Nimiq.BufferUtils.fromUtf8('1234567890');
         const key = new Key(secret);
         const keyId = await KeyStore.instance.put(key, password);
         sessionStorage.setItem(SESSION_STORAGE_TEMPORARY_KEY_ID, keyId);

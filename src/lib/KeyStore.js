@@ -71,32 +71,10 @@ class KeyStore {
      */
     async get(id, password) {
         const keyRecord = await this.getPlain(id);
-        if (!keyRecord) {
-            return null;
-        }
+        if (!keyRecord) return null;
+        if (!password || !password.length) throw new Error('Password required');
 
-        /** @type {Nimiq.Entropy | Nimiq.PrivateKey} */
-        let secret;
-        if (!KeyStore.isEncrypted(keyRecord)) {
-            // Compare stored type with purposeID to make sure there was no storage error.
-            const purposeId = new Nimiq.SerialBuffer(keyRecord.secret).readUint32();
-            const expectedPurposeId = keyRecord.type === Nimiq.Secret.Type.PRIVATE_KEY
-                ? Nimiq.PrivateKey.PURPOSE_ID
-                : Nimiq.Entropy.PURPOSE_ID;
-            if (purposeId !== expectedPurposeId) {
-                throw new Errors.KeyguardError('Stored type does not match secret\'s purposeId');
-            }
-
-            secret = keyRecord.type === Nimiq.Secret.Type.PRIVATE_KEY
-                ? new Nimiq.PrivateKey(keyRecord.secret.subarray(4)) // The first 4 bytes are the purposeId
-                : new Nimiq.Entropy(keyRecord.secret.subarray(4));
-        } else {
-            if (!password) {
-                throw new Error('Password required');
-            }
-            secret = await Nimiq.Secret.fromEncrypted(new Nimiq.SerialBuffer(keyRecord.secret), password);
-        }
-
+        const secret = await Nimiq.Secret.fromEncrypted(new Nimiq.SerialBuffer(keyRecord.secret), password);
         return new Key(secret, { hasPin: keyRecord.hasPin });
     }
 
@@ -122,41 +100,22 @@ class KeyStore {
         /** @type {KeyRecord?} */
         const keyRecord = await KeyStore.requestToPromise(request, transaction);
 
-        // Keyguard v2.3.0 to v2.5.0 stored unencrypted private keys as zeros. Treat those records as missing, so that
-        // the Hub asks the user to log in again, which replaces the record.
-        if (keyRecord
-            && keyRecord.type === Nimiq.Secret.Type.PRIVATE_KEY
-            && !KeyStore.isEncrypted(keyRecord)
-            && !Nimiq.PublicKey.derive(new Nimiq.PrivateKey(keyRecord.secret.subarray(4))).toAddress()
-                .equals(new Nimiq.Address(keyRecord.defaultAddress))) {
-            return null;
-        }
+        // Unencrypted keys are not supported anymore, and were never actually enabled in production releases. Treat
+        // unencrypted records as missing, like pin-encrypted private keys that Keyguard v2.3.0 to v2.5.0 incorrectly
+        // stored as unencrypted zeros, so that the Hub asks the user to log in again, to replace invalid records.
+        if (keyRecord && !KeyStore.isEncrypted(keyRecord)) return null;
 
         return keyRecord;
     }
 
     /**
      * @param {Key} key
-     * @param {Uint8Array} [password]
+     * @param {Uint8Array} password
      * @returns {Promise<string>}
      */
     async put(key, password) {
-        /** @type {Nimiq.SerialBuffer} */
-        let buffer;
-        if (password) {
-            buffer = await Nimiq.Secret.exportEncrypted(key.secret, password);
-        } else {
-            buffer = new Nimiq.SerialBuffer(KeyStore.UNENCRYPTED_SECRET_SIZE);
-
-            // When storing the secret unencrypted, we prepend the
-            // purposeID to the secret as a safety redundancy.
-            const purposeId = key.secret instanceof Nimiq.PrivateKey
-                ? Nimiq.PrivateKey.PURPOSE_ID
-                : Nimiq.Entropy.PURPOSE_ID;
-
-            buffer.writeUint32(purposeId);
-            buffer.write(key.secret.serialize());
-        }
+        if (!password || !password.length) throw new Error('Password required');
+        const buffer = await Nimiq.Secret.exportEncrypted(key.secret, password);
 
         /** @type {KeyRecord} */
         const keyRecord = {
@@ -175,11 +134,8 @@ class KeyStore {
      * @returns {Promise<string>}
      */
     async putPlain(keyRecord) {
-        if (keyRecord.secret.byteLength !== KeyStore.ENCRYPTED_SECRET_SIZE
-            && keyRecord.secret.byteLength !== KeyStore.ENCRYPTED_SECRET_SIZE_V2 // Required for migration
-            && keyRecord.secret.byteLength !== KeyStore.UNENCRYPTED_SECRET_SIZE) {
-            throw new Errors.KeyguardError('KeyRecord.secret has invalid length');
-        }
+        if (!KeyStore.isEncrypted(keyRecord)) throw new Errors.KeyguardError('KeyRecord.secret has invalid length');
+
         const db = await this.connect();
         const transaction = db.transaction([KeyStore.DB_KEY_STORE_NAME], 'readwrite');
         const request = transaction.objectStore(KeyStore.DB_KEY_STORE_NAME).put(keyRecord);
@@ -371,6 +327,3 @@ KeyStore.ENCRYPTED_SECRET_SIZE = 56; /* version + rounds: 2, salt: 16, checksum:
 
 // 'Legacy' format, used by migrated keys
 KeyStore.ENCRYPTED_SECRET_SIZE_V2 = 54; /* version + rounds: 2, secret: 32, salt: 16, checksum: 4 */
-
-// Default unencrypted format (legacy keys could not be stored unencrypted)
-KeyStore.UNENCRYPTED_SECRET_SIZE = /* purposeId */ 4 + /* secret */ 32;

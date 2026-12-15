@@ -182,12 +182,12 @@ class ChangePassword {
      */
     async _commitChangeAndOfferLoginFile(newPassword) {
         TopLevelApi.setLoading(true);
-        const passwordBytes = newPassword ? Utf8Tools.stringToUtf8ByteArray(newPassword) : undefined;
+        const passwordBytes = Utf8Tools.stringToUtf8ByteArray(newPassword);
 
         await KeyStore.instance.put(this.key, passwordBytes);
 
-        if (this.key.secret instanceof Nimiq.PrivateKey || !passwordBytes) {
-            // Login File not available for legacy accounts or unencrypted entropies
+        if (this.key.secret instanceof Nimiq.PrivateKey) {
+            // Login File not available for legacy accounts
             this._resolve({ success: true });
             return;
         }

@@ -34,7 +34,7 @@ describe('KeyStore', () => {
 
     it('can get and decrypt keys', async () => {
         const keys = await Promise.all([
-            KeyStore.instance.get(Dummy.keyInfos()[0].id),
+            KeyStore.instance.get(Dummy.keyInfos()[0].id, Nimiq.BufferUtils.fromUtf8(Dummy.encryptionPassword)),
             KeyStore.instance.get(Dummy.keyInfos()[1].id, Nimiq.BufferUtils.fromUtf8(Dummy.encryptionPassword)),
         ]);
 
@@ -87,15 +87,21 @@ describe('KeyStore', () => {
         // first clear database
         await Dummy.Utils.deleteDummyKeyStore();
 
-        // store each key without password, then update it to be stored with password
-        const password = Nimiq.BufferUtils.fromUtf8(Dummy.encryptionPassword);
+        // store each key with a password, then update it to be stored with another password
+        const passwords = [Dummy.encryptionPassword, Dummy.encryptionPassword2]
+            .map(password => Nimiq.BufferUtils.fromUtf8(password));
         for (const secret of Dummy.secrets) {
             const key = new Key(secret);
-            for (const keyPassword of [undefined, password]) {
-                await KeyStore.instance.put(key, keyPassword);
-                const keyInfo = KeyInfo.fromObject(key, !!keyPassword, key.defaultAddress.serialize());
+            // @ts-expect-error put() requires a password
+            expect(await KeyStore.instance.put(key).catch(error => error)).toEqual(new Error('Password required'));
+            expect(await KeyStore.instance.put(key, new Uint8Array(0)).catch(error => error))
+                .toEqual(new Error('Password required'));
+            expect(await KeyStore.instance.getInfo(key.id)).toBeNull();
+            for (const password of passwords) {
+                await KeyStore.instance.put(key, password);
+                const keyInfo = KeyInfo.fromObject(key, /* encrypted */ true, key.defaultAddress.serialize());
                 expect(keyInfo.equals(await KeyStore.instance.getInfo(key.id))).toBe(true);
-                const storedKey = await KeyStore.instance.get(key.id, keyPassword);
+                const storedKey = await KeyStore.instance.get(key.id, password);
                 expect(storedKey && storedKey.secret.toHex()).toBe(secret.toHex());
             }
         }

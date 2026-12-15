@@ -64,15 +64,15 @@ function DummyData() {
         new KeyInfo(
             hashes()[0],
             Nimiq.Secret.Type.ENTROPY,
-            false,
-            false,
+            /* encrypted */ true,
+            /* hasPin */ false,
             new Nimiq.Entropy(keys[0]).toExtendedPrivateKey().derivePath(Constants.DEFAULT_DERIVATION_PATH).toAddress().serialize(),
         ),
         new KeyInfo(
             hashes()[1],
             Nimiq.Secret.Type.PRIVATE_KEY,
-            true,
-            false,
+            /* encrypted */ true,
+            /* hasPin */ false,
             Nimiq.PublicKey.derive(new Nimiq.PrivateKey(keys[1])).toAddress().serialize(),
         ),
     ];
@@ -85,17 +85,13 @@ function DummyData() {
         hasPin: x.hasPin,
     }));
 
-    const _purposeIdBuf = new Nimiq.SerialBuffer(4);
-    _purposeIdBuf.writeUint32(Nimiq.Entropy.PURPOSE_ID);
-    const _purposeIdArray = Array.from(_purposeIdBuf);
-
     /** @type {() => KeyRecord[]} */
     const keyRecords = () => [
         {
             id: hashes()[0],
             type: keyInfoObjects()[0].type,
             hasPin: keyInfoObjects()[0].hasPin,
-            secret: new Uint8Array(_purposeIdArray.concat(Array.from(keys[0]))),
+            secret: encryptedKeys[0],
             defaultAddress: new Uint8Array(keyInfos()[0].defaultAddress.serialize()),
         },
         {

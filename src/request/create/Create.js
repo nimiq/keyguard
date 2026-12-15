@@ -165,7 +165,7 @@ class Create {
     async finish(request) {
         TopLevelApi.setLoading(true);
         const key = new Key(this._entropy);
-        const password = this._password.length > 0 ? Utf8Tools.stringToUtf8ByteArray(this._password) : undefined;
+        const password = Utf8Tools.stringToUtf8ByteArray(this._password);
         await KeyStore.instance.put(key, password);
 
         const keyPath = request.defaultKeyPath;

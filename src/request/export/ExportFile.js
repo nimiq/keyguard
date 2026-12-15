@@ -209,7 +209,7 @@ class ExportFile extends Observable {
             return;
         }
 
-        const passwordBuffer = password ? Utf8Tools.stringToUtf8ByteArray(password) : undefined;
+        const passwordBuffer = Utf8Tools.stringToUtf8ByteArray(password);
         await KeyStore.instance.put(key, passwordBuffer);
 
         this.fire(ExportFile.Events.KEY_CHANGED, key, password);
