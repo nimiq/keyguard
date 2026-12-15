@@ -42,4 +42,9 @@ const CONFIG = { // eslint-disable-line no-unused-vars
         '0xbfbE31E6c57B09A8130d427B9E3E23ed5aB6cd1D', // GaslessTransfer v2
         '0xA0df3CdF124d7101a67ebE5b1b97D222505De9D6', // GaslessTransfer v1
     ],
+
+    // Bridge contracts the user may lock NIM in or release NIM from. A lock naming a wrong EVM chain or contract can
+    // never be minted or returned, so requests for any other bridge are rejected.
+    /** @type {Array<{ nimiqBridge: string, evmChainId: number, evmChainName: string, evmBridge: string }>} */
+    NIMIQ_BRIDGES: [],
 };

@@ -65,6 +65,8 @@ const KeyguardCommand = (/** @type {typeof replicateEnum<KeyguardCommandObjectTy
     CREATE_MULTISIG_COMMITMENTS: 'create-multisig-commitments',
     SIGN_MULTISIG_TRANSACTION: 'sign-multisig-transaction',
     SIGN_STAKING: 'sign-staking',
+    SIGN_BRIDGE_LOCK: 'sign-bridge-lock',
+    SIGN_BRIDGE_RELEASE: 'sign-bridge-release',
     SIGN_MESSAGE: 'sign-message',
     CONNECT_ACCOUNT: 'connect',
     DERIVE_ADDRESS: 'derive-address',

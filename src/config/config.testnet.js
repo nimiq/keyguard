@@ -26,4 +26,9 @@ const CONFIG = { // eslint-disable-line no-unused-vars
     POLYGON_GASLESS_DENIED_RECIPIENTS: [
         '0xfA9Dabbf3C68a126a627ad48098700DFc6F27c82', // Mock USDT0 of the Amoy deployment, not supported here
     ],
+
+    // Bridge contracts the user may lock NIM in or release NIM from. A lock naming a wrong EVM chain or contract can
+    // never be minted or returned, so requests for any other bridge are rejected.
+    /** @type {Array<{ nimiqBridge: string, evmChainId: number, evmChainName: string, evmBridge: string }>} */
+    NIMIQ_BRIDGES: [],
 };

@@ -101,6 +101,7 @@ class SignStakingApi extends TopLevelApi { // eslint-disable-line no-unused-vars
             if (tx.senderType !== Nimiq.AccountType.Staking && tx.recipientType !== Nimiq.AccountType.Staking) {
                 throw new Errors.InvalidRequestError('transaction must be a staking transaction');
             }
+            this.checkAccountTypes(tx);
 
             // Parsing the transaction does not validate any of it's fields.
             // TODO: Validate all fields like tx.verify() would?

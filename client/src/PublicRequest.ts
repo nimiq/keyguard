@@ -314,6 +314,41 @@ export type SignStakingRequest = SimpleRequest & {
     amount?: number,
 };
 
+/**
+ * Locks NIM in a bridge contract, to be minted as wrapped NIM on an EVM chain. The Keyguard can not check the nonce,
+ * and a lock with a wrong one can lose its NIM.
+ */
+export type SignBridgeLockRequest = SimpleRequest & {
+    keyPath: string,
+    sender: Uint8Array,
+    senderType?: Nimiq.AccountType.Basic | Nimiq.AccountType.Vesting, // Defaults to basic
+    senderLabel?: string,
+    bridge: Uint8Array, // Must be one of the bridges known to the Keyguard
+    evmChainId: number,
+    evmBridge: string, // The bridge contract on the EVM chain
+    evmRecipient: string, // The only address that can mint the wrapped NIM
+    nonce: number, // The next mint nonce of the evmRecipient
+    value: number,
+    fee: number,
+    validityStartHeight: number,
+};
+
+/**
+ * Releases NIM from a bridge contract, against the proof that wrapped NIM were burned on an EVM chain. The released
+ * amount is read from the burn record, and the fee is deducted from it.
+ */
+export type SignBridgeReleaseRequest = SimpleRequest & {
+    keyPath: string,
+    bridge: Uint8Array, // Must be one of the bridges known to the Keyguard
+    recipient: Uint8Array, // The target of the burn, which has to sign the release
+    recipientLabel?: string,
+    burnRecord: Uint8Array, // source contract ++ data of the burn, as committed to by the bridge's oracle
+    merkleProof: Uint8Array, // Serialized AnyMerkleProof
+    oracleStateIndex: number,
+    fee: number,
+    validityStartHeight: number,
+};
+
 export type SignBtcTransactionRequestStandard = SimpleRequest & BitcoinTransactionInfo & {
     layout?: 'standard',
 };
@@ -644,6 +679,8 @@ export type RedirectRequest
     | ConnectRequest
     | SignTransactionRequest
     | SignStakingRequest
+    | SignBridgeLockRequest
+    | SignBridgeReleaseRequest
     | SignBtcTransactionRequest
     | SignPolygonTransactionRequest
     | CreateMultisigCommitmentsRequest
@@ -751,6 +788,7 @@ export type ResultType<T extends RedirectRequest> =
     T extends Is<T, CreateMultisigCommitmentsRequest> ? MultisigCommitmentsResult :
     T extends Is<T, SignMultisigTransactionRequest> ? SignatureResult :
     T extends Is<T, SignStakingRequest> ? SignStakingResult[] :
+    T extends Is<T, SignBridgeLockRequest> | Is<T, SignBridgeReleaseRequest> ? SignTransactionResult :
     T extends Is<T, ConnectRequest> ? ConnectResult :
     T extends Is<T, DeriveAddressRequest> ? DerivedAddress[] :
     T extends Is<T, CreateRequest> | Is<T, ImportRequest> | Is<T, ResetPasswordRequest> ? KeyResult :
@@ -769,6 +807,7 @@ export type ResultByCommand<T extends KeyguardCommand> =
     T extends KeyguardCommand.CREATE_MULTISIG_COMMITMENTS ? MultisigCommitmentsResult :
     T extends KeyguardCommand.SIGN_MULTISIG_TRANSACTION ? SignatureResult :
     T extends KeyguardCommand.SIGN_STAKING ? SignStakingResult[] :
+    T extends KeyguardCommand.SIGN_BRIDGE_LOCK | KeyguardCommand.SIGN_BRIDGE_RELEASE ? SignTransactionResult :
     T extends KeyguardCommand.CONNECT_ACCOUNT ? ConnectResult :
     T extends KeyguardCommand.DERIVE_ADDRESS ? DerivedAddress[] :
     T extends KeyguardCommand.CREATE | KeyguardCommand.IMPORT ? KeyResult :

@@ -124,6 +124,29 @@ class RequestParser { // eslint-disable-line no-unused-vars
     }
 
     /**
+     * Checks that a transaction is only between accounts of the types the generic transaction requests can display.
+     * Notably, this excludes bridge contracts, which have their own requests. NIM locked in a bridge with invalid data
+     * are lost, and the generic requests don't check the data.
+     *
+     * @param {{ senderType: unknown, recipientType: unknown }} transaction
+     */
+    checkAccountTypes({ senderType, recipientType }) {
+        /** @type {Set<unknown>} */
+        const accountTypes = new Set([
+            Nimiq.AccountType.Basic,
+            Nimiq.AccountType.Vesting,
+            Nimiq.AccountType.HTLC,
+            Nimiq.AccountType.Staking,
+        ]);
+        if (!accountTypes.has(senderType)) {
+            throw new Errors.InvalidRequestError('Invalid sender type');
+        }
+        if (!accountTypes.has(recipientType)) {
+            throw new Errors.InvalidRequestError('Invalid recipient type');
+        }
+    }
+
+    /**
      * @param {any} object
      * @returns {Nimiq.Transaction}
      */
@@ -132,18 +155,8 @@ class RequestParser { // eslint-disable-line no-unused-vars
             throw new Errors.InvalidRequestError('Transaction info must be an object');
         }
 
-        const accountTypes = new Set([
-            Nimiq.AccountType.Basic,
-            Nimiq.AccountType.Vesting,
-            Nimiq.AccountType.HTLC,
-            Nimiq.AccountType.Staking,
-        ]);
-
         const sender = this.parseAddress(object.sender, 'sender', false);
         const senderType = object.senderType || Nimiq.AccountType.Basic;
-        if (!accountTypes.has(senderType)) {
-            throw new Errors.InvalidRequestError('Invalid sender type');
-        }
 
         const senderData = typeof object.senderData === 'string'
             ? Utf8Tools.stringToUtf8ByteArray(object.senderData)
@@ -151,9 +164,7 @@ class RequestParser { // eslint-disable-line no-unused-vars
 
         const recipient = this.parseAddress(object.recipient, 'recipient', true);
         const recipientType = object.recipientType || Nimiq.AccountType.Basic;
-        if (!accountTypes.has(recipientType)) {
-            throw new Errors.InvalidRequestError('Invalid recipient type');
-        }
+        this.checkAccountTypes({ senderType, recipientType });
 
         const recipientData = typeof object.recipientData === 'string'
             ? Utf8Tools.stringToUtf8ByteArray(object.recipientData)

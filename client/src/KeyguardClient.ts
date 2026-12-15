@@ -23,6 +23,8 @@ import {
     CreateMultisigCommitmentsRequest,
     SignMultisigTransactionRequest,
     SignStakingRequest,
+    SignBridgeLockRequest,
+    SignBridgeReleaseRequest,
     SignMessageRequest,
     SimpleRequest,
     IFrameRequest,
@@ -136,6 +138,14 @@ export class KeyguardClient {
 
     public signStaking(request: SignStakingRequest) {
         this._redirectRequest<SignStakingRequest>(KeyguardCommand.SIGN_STAKING, request);
+    }
+
+    public signBridgeLock(request: SignBridgeLockRequest) {
+        this._redirectRequest<SignBridgeLockRequest>(KeyguardCommand.SIGN_BRIDGE_LOCK, request);
+    }
+
+    public signBridgeRelease(request: SignBridgeReleaseRequest) {
+        this._redirectRequest<SignBridgeReleaseRequest>(KeyguardCommand.SIGN_BRIDGE_RELEASE, request);
     }
 
     public deriveAddress(request: DeriveAddressRequest) {

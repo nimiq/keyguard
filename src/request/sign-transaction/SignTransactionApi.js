@@ -53,6 +53,7 @@ class SignTransactionApi extends TopLevelApi {
                                 error instanceof Error ? error : String(error),
                             );
                         }
+                        this.checkAccountTypes(tx);
                         if (tx.sender.equals(tx.recipient)) {
                             throw new Errors.InvalidRequestError('Sender and recipient must not match');
                         }

@@ -50,6 +50,14 @@ type MultisigConfig = {
     userName?: string
 }
 
+// A bridge known to the Keyguard, see NIMIQ_BRIDGES in the configs
+type BridgeInfo = {
+    nimiqBridge: string,
+    evmChainId: number,
+    evmChainName: string,
+    evmBridge: string,
+};
+
 type ParsedBitcoinTransactionInput = {
     hash: string,
     index: number,
@@ -246,6 +254,19 @@ type Parsed<T extends KeyguardRequest.Request> =
             fromValidatorAddress?: Nimiq.Address,
             fromValidatorImageUrl?: URL,
         }> :
+    T extends Is<T, KeyguardRequest.SignBridgeLockRequest> ?
+        Transform<
+            KeyId2KeyInfo<KeyguardRequest.SignBridgeLockRequest>,
+            'sender' | 'senderType' | 'bridge' | 'evmChainId' | 'evmBridge' | 'nonce'
+                | 'value' | 'fee' | 'validityStartHeight',
+            { bridge: BridgeInfo, transaction: Nimiq.Transaction }
+        > :
+    T extends Is<T, KeyguardRequest.SignBridgeReleaseRequest> ?
+        Transform<
+            KeyId2KeyInfo<KeyguardRequest.SignBridgeReleaseRequest>,
+            'bridge' | 'recipient' | 'burnRecord' | 'merkleProof' | 'oracleStateIndex' | 'fee' | 'validityStartHeight',
+            { bridge: BridgeInfo, transaction: Nimiq.Transaction }
+        > :
     T extends Is<T, KeyguardRequest.SignMessageRequest> ?
         Transform<
             KeyId2KeyInfo<KeyguardRequest.SignMessageRequest>,

@@ -113,6 +113,11 @@
     "sign-staking-heading-change": "Confirm Validator change",
     "sign-staking-switch-immediate": "You'll stake with the new validator right away",
 
+    "sign-bridge-lock-heading": "Bridge to {chain}",
+    "sign-bridge-lock-notice": "Only bridge to an address you control. This can't be undone.",
+    "sign-bridge-release-heading": "Bridge from {chain}",
+    "sign-bridge-release-fee": "{fee} NIM fee deducted from {amount} NIM",
+
     "sign-msg-heading": "Sign Message",
     "sign-msg-signer": "Signer",
 
