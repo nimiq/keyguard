@@ -135,14 +135,14 @@ a8b9a0a648190ed0fa91031590be511a6f16f4fc4be3cb065f8ba7bdcff4f251  node_modules/@
 7b8c1509c4e7ec89948110c9f459409d381d1ee92b0a0d30bf112a568a8fc7a6  node_modules/@nimiq/core/web/comlink.min.mjs
 e8d70f535e0d6d1bca2dfb7a8afb96b068f87c1e0b44d864e0b54d8ec4589173  node_modules/@nimiq/core/web/comlink.min.mjs.map
 dd9833c434200f9338f01eac7e5462dfa146b235bc0ab57ed846bf076f6c5cd3  node_modules/@nimiq/core/web/crypto.js
-7d2e3bd26a5e96769b8602ee64af2f345edac84c1cff68320b195e17fdb2e97a  node_modules/@nimiq/core/web/crypto-wasm/index_bg.wasm
-450ecba14c98e0bb8dcd63ef12c7ce31a44891560463b66879d9bc75a9f1635c  node_modules/@nimiq/core/web/crypto-wasm/index.js
+9def9ba3bef3b9b50609b1d77d53dbbf0e8cc2b60cea683cee1d9a92ce583d98  node_modules/@nimiq/core/web/crypto-wasm/index_bg.wasm
+9b62945839d7228f2929885234933fd175884df5d153cfa5516ba09b302c1463  node_modules/@nimiq/core/web/crypto-wasm/index.js
 7a48cc3f66857626c3c175ba6688bd1cfd54abdfffe90388fa291494b9e1a261  node_modules/@nimiq/core/web/index.js
-69676f4dee996433abe8e683fe61765a0dae053279492c5d63281dbc4cd435a6  node_modules/@nimiq/core/web/main-wasm/index_bg.wasm
-02b9a09a77b7056d2c57f4e88905f71e764f01ee31f030dda6e45b8c2de25433  node_modules/@nimiq/core/web/main-wasm/index.js
+f6825c7c4806802b5da99a5a10e98b6813ca1fe85e1aaae4b0144d50129abab5  node_modules/@nimiq/core/web/main-wasm/index_bg.wasm
+656b119278650f44291e9d283948e70398ed7c82a895c9f838ec2fa88ccdcce2  node_modules/@nimiq/core/web/main-wasm/index.js
 0436d25dd54159b106c7d2f5f37d1710fd029dca60a067898a20a89218a74d1c  node_modules/@nimiq/core/web/worker.js
-40296b6e4292ce9013fb8529e86a0626f3986b0665f628deccaddb461d7964c5  node_modules/@nimiq/core/web/worker-wasm/index_bg.wasm
-5da36445b74ce820912489a60bbe54147af5a02d1f0712a3eee3db9cae492b87  node_modules/@nimiq/core/web/worker-wasm/index.js"
+ca00feb8ac3da32a5a781f1a0a6741cda381a0921342ce12cfa242ab5b55a25f  node_modules/@nimiq/core/web/worker-wasm/index_bg.wasm
+35561f89a85d61d9800fc8b877ada3256bb0777358d9d873a8f15406f86b839d  node_modules/@nimiq/core/web/worker-wasm/index.js"
 if ! echo "$nimiq_pos_hashsums" | ${SHA256SUM} --check --strict -; then
     output "💥  Nimiq PoS file integrity check failed!"
     exit 1;
