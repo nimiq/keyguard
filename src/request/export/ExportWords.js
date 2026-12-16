@@ -171,24 +171,16 @@ class ExportWords extends Observable {
 
     /**
      * Used to set the key if already decrypted elsewhere. This will disable the password requirement.
-     * Set to null to re-enable password requirement.
-     * @param {Key?} key
+     * @param {Key} key
      */
     setKey(key) {
+        if (!key) throw new Errors.KeyguardError('Missing key');
         this._key = key;
-        if (key) {
-            /* eslint-disable no-new */
-            new ProgressIndicator(this._$noRecoveryPage.querySelector('.progress-indicator'), 3, 1);
-            new ProgressIndicator(this._$recoveryWordsPage.querySelector('.progress-indicator'), 3, 2);
-            new ProgressIndicator(this._$validateWordsPage.querySelector('.progress-indicator'), 3, 3);
-            /* eslint-enable no-new */
-        } else {
-            /* eslint-disable no-new */
-            new ProgressIndicator(this._$noRecoveryPage.querySelector('.progress-indicator'), 4, 1);
-            new ProgressIndicator(this._$recoveryWordsPage.querySelector('.progress-indicator'), 4, 3);
-            new ProgressIndicator(this._$validateWordsPage.querySelector('.progress-indicator'), 4, 4);
-            /* eslint-enable no-new */
-        }
+        /* eslint-disable no-new */
+        new ProgressIndicator(this._$noRecoveryPage.querySelector('.progress-indicator'), 3, 1);
+        new ProgressIndicator(this._$recoveryWordsPage.querySelector('.progress-indicator'), 3, 2);
+        new ProgressIndicator(this._$validateWordsPage.querySelector('.progress-indicator'), 3, 3);
+        /* eslint-enable no-new */
     }
 }
 
