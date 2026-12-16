@@ -1,12 +1,15 @@
 /* global Constants */
 
+// On this branch, the testnet config is for the public devnet of the NIM bridge, which runs the albatross-next-devnet
+// branch of core-rs-albatross.
+
 // @ts-expect-error (ts thinks CONFIG is redeclared in other config files as it doesn't know that only one is active)
 const CONFIG = { // eslint-disable-line no-unused-vars
-    ALLOWED_ORIGIN: 'https://hub.nimiq-testnet.com',
+    ALLOWED_ORIGIN: 'https://hub.bridge.nimiq-testnet.com',
     NETWORK: Constants.NETWORK.TEST,
-    NIMIQ_NETWORK_ID: 5,
+    NIMIQ_NETWORK_ID: 6,
     BTC_NETWORK: 'TEST', // BitcoinConstants is not included in the common bundle
-    ROOT_REDIRECT: 'https://wallet.nimiq-testnet.com',
+    ROOT_REDIRECT: 'https://wallet.bridge.nimiq-testnet.com',
 
     POLYGON_CHAIN_ID: 80002,
     NATIVE_USDC_CONTRACT_ADDRESS: '0x41E94Eb019C0762f9Bfcf9Fb1E58725BfB0e7582',
@@ -29,6 +32,7 @@ const CONFIG = { // eslint-disable-line no-unused-vars
 
     // Bridge contracts the user may lock NIM in or release NIM from. A lock naming a wrong EVM chain or contract can
     // never be minted or returned, so requests for any other bridge are rejected.
+    // To be added once the bridge is deployed on the devnet. Until then, all bridge requests are rejected.
     /** @type {Array<{ nimiqBridge: string, evmChainId: number, evmChainName: string, evmBridge: string }>} */
     NIMIQ_BRIDGES: [],
 };
