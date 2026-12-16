@@ -43,7 +43,7 @@
   "homepage": "https://github.com/nimiq/keyguard#readme",
   "devDependencies": {
     "@bitcoinerlab/secp256k1": "2.0.0",
-    "@nimiq/core": "file:./vendor/nimiq-core-2.24.0-bridge.362277dc.tgz",
+    "@nimiq/core": "file:./vendor/nimiq-core-2.25.0-bridge.8469d7cb.tgz",
     "@nimiq/core-web": "1.6.4",
     "@nimiq/rpc": "^0.3.0",
     "@nimiq/style": "^0.8.3",

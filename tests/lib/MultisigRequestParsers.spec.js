@@ -8,7 +8,7 @@
 describe('Multisig request parsers', () => {
     /** @type {Nimiq.PublicKey[]} */
     let publicKeys;
-    /** @type {Uint8Array[]} */
+    /** @type {ReturnType<Nimiq.Commitment['serialize']>[]} */
     let ownCommitments;
     /** @type {Uint8Array} */
     let serializedState;
