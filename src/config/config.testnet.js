@@ -5,11 +5,11 @@
 
 // @ts-expect-error (ts thinks CONFIG is redeclared in other config files as it doesn't know that only one is active)
 const CONFIG = { // eslint-disable-line no-unused-vars
-    ALLOWED_ORIGIN: 'https://hub.bridge.nimiq-testnet.com',
+    ALLOWED_ORIGIN: 'https://hub.bridge.nimiq-devnet.com',
     NETWORK: Constants.NETWORK.TEST,
     NIMIQ_NETWORK_ID: 6,
     BTC_NETWORK: 'TEST', // BitcoinConstants is not included in the common bundle
-    ROOT_REDIRECT: 'https://wallet.bridge.nimiq-testnet.com',
+    ROOT_REDIRECT: 'https://wallet.bridge.nimiq-devnet.com',
 
     POLYGON_CHAIN_ID: 80002,
     NATIVE_USDC_CONTRACT_ADDRESS: '0x41E94Eb019C0762f9Bfcf9Fb1E58725BfB0e7582',
