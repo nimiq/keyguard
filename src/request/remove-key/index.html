@@ -45,18 +45,14 @@
 
     <script defer src="../../lib/AutoComplete.js"></script>
     <script defer src="../../lib/IqonHash.js"></script>
-    <script defer src="../../lib/PasswordStrength.js"></script>
     <script defer src="../../lib/QrEncoder.js"></script>
     <script defer src="../../lib/LoginFileConfig.js"></script>
     <script defer src="../../lib/LoginFile.js"></script>
-    <script defer src="../../lib/HistoryState.js"></script>
     <script defer src="../../components/RecoveryWordsInputField.js"></script>
     <script defer src="../../components/RecoveryWords.js"></script>
     <script defer src="../../components/ProgressIndicator.js"></script>
     <script defer src="../../components/ValidateWords.js"></script>
     <script defer src="../../components/FlippableHandler.js"></script>
-    <script defer src="../../components/LoginFileIcon.js"></script>
-    <script defer src="../../components/PasswordSetterBox.js"></script>
     <script defer src="../../components/DownloadLoginFile.js"></script>
     <script defer src="../export/ExportFile.js"></script>
     <script defer src="../export/ExportWords.js"></script>
@@ -75,7 +71,6 @@
     <link rel="stylesheet" href="../../components/ProgressIndicator.css">
     <link rel="stylesheet" href="../../components/ValidateWords.css">
     <link rel="stylesheet" href="../../components/FlippableHandler.css">
-    <link rel="stylesheet" href="../../components/LoginFileIcon.css">
     <link rel="stylesheet" href="../../components/DownloadLoginFile.css">
     <link rel="stylesheet" href="../export/Export.css">
     <link rel="stylesheet" href="./remove-key.css">
@@ -277,25 +272,6 @@
 
                 <div class="page-footer nq-card-footer">
                     <button data-i18n="export-continue-to-login-file" class="nq-button login-file light-blue">Continue to Login File</button>
-                </div>
-            </div>
-
-            <div id="login-file-set-password" class="page nq-card">
-                <div class="page-header nq-card-header">
-                    <div class="progress-indicator"></div>
-                    <a tabindex="0" class="page-header-back-button">
-                        <svg class="nq-icon"><use xlink:href="../../../node_modules/@nimiq/style/nimiq-style.icons.svg#nq-arrow-left"/></svg>
-                    </a>
-                    <h1 data-i18n="create-heading-create-password" class="nq-h1">Create a password</h1>
-                    <h1 data-i18n="create-heading-repeat-password" class="nq-h1 repeat">Repeat your password</h1>
-                </div>
-
-                <div class="page-body nq-card-body">
-                        <div class="login-file-icon"></div>
-                </div>
-
-                <div class="page-footer nq-card-footer">
-                    <form class="password-setter-box"></form>
                 </div>
             </div>
 

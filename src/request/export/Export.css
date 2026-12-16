@@ -171,18 +171,6 @@ ul.nq-list li > .nq-icon {
     font-size: 2.75rem;
 }
 
-.page#login-file-set-password:not(.repeat-password) .nq-h1.repeat,
-.page#login-file-set-password.repeat-password .nq-h1:not(.repeat) {
-    display: none;
-}
-
-.page#login-file-set-password .page-body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-around;
-}
-
 .page#login-file-download .page-body {
     display: flex;
     flex-direction: column;

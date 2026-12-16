@@ -5,17 +5,14 @@ class KeyInfo {
     /**
      * @param {string} id
      * @param {Nimiq.Secret.Type} type
-     * @param {boolean} encrypted
      * @param {boolean} hasPin
      * @param {Uint8Array} defaultAddress
      */
-    constructor(id, type, encrypted, hasPin, defaultAddress) {
+    constructor(id, type, hasPin, defaultAddress) {
         /** @private */
         this._id = id;
         /** @private */
         this._type = type;
-        /** @private */
-        this._encrypted = encrypted;
         /** @private */
         this._hasPin = hasPin;
         /** @private */
@@ -44,17 +41,6 @@ class KeyInfo {
     /**
      * @type {boolean}
      */
-    get encrypted() {
-        return this._encrypted;
-    }
-
-    set encrypted(encrypted) {
-        this._encrypted = encrypted;
-    }
-
-    /**
-     * @type {boolean}
-     */
     get hasPin() {
         return this._hasPin;
     }
@@ -77,12 +63,11 @@ class KeyInfo {
 
     /**
      * @param {KeyguardRequest.KeyInfoObject} obj
-     * @param {boolean} encrypted
      * @param {Uint8Array} defaultAddress
      * @returns {KeyInfo}
      */
-    static fromObject(obj, encrypted, defaultAddress) {
-        return new KeyInfo(obj.id, obj.type, encrypted, obj.hasPin, defaultAddress);
+    static fromObject(obj, defaultAddress) {
+        return new KeyInfo(obj.id, obj.type, obj.hasPin, defaultAddress);
     }
 
     /**
@@ -94,7 +79,6 @@ class KeyInfo {
             && this.id === other.id
             && this.type === other.type
             && this.hasPin === other.hasPin
-            && this.encrypted === other.encrypted
             && this.useLegacyStore === other.useLegacyStore
             && this.defaultAddress.equals(other.defaultAddress);
     }

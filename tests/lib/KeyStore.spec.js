@@ -99,7 +99,7 @@ describe('KeyStore', () => {
             expect(await KeyStore.instance.getInfo(key.id)).toBeNull();
             for (const password of passwords) {
                 await KeyStore.instance.put(key, password);
-                const keyInfo = KeyInfo.fromObject(key, /* encrypted */ true, key.defaultAddress.serialize());
+                const keyInfo = KeyInfo.fromObject(key, key.defaultAddress.serialize());
                 expect(keyInfo.equals(await KeyStore.instance.getInfo(key.id))).toBe(true);
                 const storedKey = await KeyStore.instance.get(key.id, password);
                 expect(storedKey && storedKey.secret.toHex()).toBe(secret.toHex());

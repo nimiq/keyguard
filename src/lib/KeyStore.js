@@ -66,7 +66,7 @@ class KeyStore {
 
     /**
      * @param {string} id
-     * @param {Uint8Array} [password]
+     * @param {Uint8Array} password
      * @returns {Promise<Key?>}
      */
     async get(id, password) {
@@ -84,9 +84,7 @@ class KeyStore {
      */
     async getInfo(id) {
         const keyRecord = await this.getPlain(id);
-        return keyRecord
-            ? KeyInfo.fromObject(keyRecord, KeyStore.isEncrypted(keyRecord), keyRecord.defaultAddress)
-            : null;
+        return keyRecord ? KeyInfo.fromObject(keyRecord, keyRecord.defaultAddress) : null;
     }
 
     /**
@@ -164,9 +162,7 @@ class KeyStore {
      */
     async list() {
         const results = await this._listRecords();
-        return results.map(
-            keyRecord => KeyInfo.fromObject(keyRecord, KeyStore.isEncrypted(keyRecord), keyRecord.defaultAddress),
-        );
+        return results.map(keyRecord => KeyInfo.fromObject(keyRecord, keyRecord.defaultAddress));
     }
 
     /**

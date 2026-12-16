@@ -61,7 +61,6 @@ class ExportWords extends Observable {
         // components
         this._wordsPasswordBox = new PasswordBox($wordsPasswordBox, {
             buttonI18nTag: 'passwordbox-show-words',
-            hideInput: !request.keyInfo.encrypted || !!this._key,
             minLength: request.keyInfo.hasPin ? Key.PIN_LENGTH : undefined,
         });
         this._recoveryWords = new RecoveryWords(this.$recoveryWords, false);
@@ -104,14 +103,14 @@ class ExportWords extends Observable {
     async _passwordSubmitted(password) {
         TopLevelApi.setLoading(true);
 
-        const passwordBuffer = password ? Utf8Tools.stringToUtf8ByteArray(password) : undefined;
+        const passwordBuffer = Utf8Tools.stringToUtf8ByteArray(password);
         /** @type {Key?} */
         let key = null;
         try {
             key = this._request.keyInfo.useLegacyStore
                 ? await AccountStore.instance.get(
                     this._request.keyInfo.defaultAddress.toUserFriendlyAddress(),
-                    /** @type {Uint8Array} */ (passwordBuffer),
+                    passwordBuffer,
                 )
                 : await KeyStore.instance.get(this._request.keyInfo.id, passwordBuffer);
         } catch (error) {

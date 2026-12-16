@@ -64,20 +64,18 @@ function DummyData() {
         new KeyInfo(
             hashes()[0],
             Nimiq.Secret.Type.ENTROPY,
-            /* encrypted */ true,
             /* hasPin */ false,
             new Nimiq.Entropy(keys[0]).toExtendedPrivateKey().derivePath(Constants.DEFAULT_DERIVATION_PATH).toAddress().serialize(),
         ),
         new KeyInfo(
             hashes()[1],
             Nimiq.Secret.Type.PRIVATE_KEY,
-            /* encrypted */ true,
             /* hasPin */ false,
             Nimiq.PublicKey.derive(new Nimiq.PrivateKey(keys[1])).toAddress().serialize(),
         ),
     ];
 
-    const cookieKeyInfos = () => keyInfos().map(x => new KeyInfo(x.id, x.type, true, x.hasPin, new Uint8Array(20)));
+    const cookieKeyInfos = () => keyInfos().map(x => new KeyInfo(x.id, x.type, x.hasPin, new Uint8Array(20)));
 
     const keyInfoObjects = () => keyInfos().map(x => ({
         id: x.id,
@@ -137,7 +135,6 @@ function DummyData() {
         const keyInfos = [
             KeyInfo.fromObject(
                 deprecatedAccount2KeyInfoObjects()[0],
-                true,
                 deprecatedAccount2KeyInfoObjects()[0].legacyAccount.address,
             ),
         ];

@@ -564,7 +564,7 @@ describe('PolygonGasless', () => {
     it('ignores a `corrects` that a caller still sends', async () => {
         /** @type {any} */
         const api = parser();
-        spyOn(api, 'parseKeyId').and.returnValue(Promise.resolve({ id: 'key', encrypted: true, hasPin: false }));
+        spyOn(api, 'parseKeyId').and.returnValue(Promise.resolve({ id: 'key', hasPin: false }));
 
         const now = PolygonGasless.now();
         const parsed = await api.parseRequest({

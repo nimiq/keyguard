@@ -371,7 +371,7 @@
         // Generate a random key and put it into the KeyStore.
         const secret = Nimiq.Entropy.generate();
         const key = new Key(secret);
-        const password = keyPassword ? Nimiq.BufferUtils.fromUtf8(keyPassword) : undefined;
+        const password = Nimiq.BufferUtils.fromUtf8(keyPassword);
         const id = await KeyStore.instance.put(key, password);
 
         const path = "m/0'/0'";
