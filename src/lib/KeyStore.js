@@ -98,10 +98,15 @@ class KeyStore {
         /** @type {KeyRecord?} */
         const keyRecord = await KeyStore.requestToPromise(request, transaction);
 
-        // Unencrypted keys are not supported anymore, and were never actually enabled in production releases. Treat
-        // unencrypted records as missing, like pin-encrypted private keys that Keyguard v2.3.0 to v2.5.0 incorrectly
-        // stored as unencrypted zeros, so that the Hub asks the user to log in again, to replace invalid records.
-        if (keyRecord && !KeyStore.isEncrypted(keyRecord)) return null;
+        // Treat unencrypted records and records with legacy version 1 and 2 encryption as missing. The Hub will then
+        // ask the user to log in again, to replace invalid records.
+        // - Unencrypted keys are not supported anymore, and were never actually enabled in production releases. They
+        //   could however unintentionally be created by bugs, like account creations that skipped the password step via
+        //   page reload and/or page navigation, or imports of pin-encrypted private keys that Keyguard v2.3.0 to v2.5.0
+        //   incorrectly stored as unencrypted zeros.
+        // - Very old legacy records with encryption version 1 or 2, migrated from the AccountStore, @nimiq/core version
+        //   2 cannot decrypt and no fallback is currently implemented.
+        if (keyRecord && keyRecord.secret.byteLength !== KeyStore.ENCRYPTED_SECRET_SIZE) return null;
 
         return keyRecord;
     }
