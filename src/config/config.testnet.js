@@ -32,7 +32,16 @@ const CONFIG = { // eslint-disable-line no-unused-vars
 
     // Bridge contracts the user may lock NIM in or release NIM from. A lock naming a wrong EVM chain or contract can
     // never be minted or returned, so requests for any other bridge are rejected.
-    // To be added once the bridge is deployed on the devnet. Until then, all bridge requests are rejected.
     /** @type {Array<{ nimiqBridge: string, evmChainId: number, evmChainName: string, evmBridge: string }>} */
-    NIMIQ_BRIDGES: [],
+    NIMIQ_BRIDGES: [{
+        nimiqBridge: 'NQ25 4XGL RHUK PCMS PJJS EJMF P8VM 9Q7K Q33N',
+        evmChainId: 80002,
+        evmChainName: 'Polygon Amoy',
+        evmBridge: '0x32A593473F0EFB6077B421244839f82c33CEd3Ca',
+    }, {
+        nimiqBridge: 'NQ50 S75K 84KN VT94 6MHK 7Q5M YC18 482T TMXE',
+        evmChainId: 11155111,
+        evmChainName: 'Ethereum Sepolia',
+        evmBridge: '0x27Df6696D9FB20Bf2dA3946f2AFbDd98E9E9e575',
+    }],
 };
