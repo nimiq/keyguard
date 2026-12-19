@@ -117,10 +117,8 @@ class TopLevelApi extends RequestParser {
                 return;
             }
 
-            // Pre-load the crypto worker.
-            // The crypto worker can only be pre-loaded by triggering a method that instantiates it
-            // behind the scenes, thus we call otpKdf with dummy parameters.
-            // Nimiq.CryptoUtils.otpKdf(new Uint8Array(0), new Uint8Array(0), new Uint8Array(0), 0);
+            // Preload the worker that encrypts and decrypts keys, while the user handles the request.
+            window.preloadNimiqCryptoWorker();
 
             window.addEventListener('unhandledrejection', event => {
                 const error = new Errors.UnclassifiedError(/** @type {PromiseRejectionEvent} */ (event).reason);
