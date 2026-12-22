@@ -172,6 +172,24 @@ describe('KeyStore', () => {
         await Dummy.Utils.deleteDummyAccountStore();
     });
 
+    it('treats legacy records as missing', async () => {
+        // Dummy.secrets[1] encrypted with Dummy.encryptionPassword in version 2, as stored by the Keyguard of the Nimiq
+        // Safe, made with @nimiq/core-web 1.6.4, which decrypts it again. Version 1 records have the same size.
+        // eslint-disable-next-line max-len
+        const legacySecret = Nimiq.BufferUtils.fromHex('0208965ffaf02937da9559b3f47c730de34fa70db4558638b0cd769ef09cde30ab24164096bdde160a5c7a0e6b8fac600e6347b4b1ca');
+        const keyRecord = { ...Dummy.keyRecords()[1], secret: legacySecret };
+        const password = Nimiq.BufferUtils.fromUtf8(Dummy.encryptionPassword);
+
+        await KeyStore.instance.putPlain(keyRecord);
+        expect(await KeyStore.instance.getPlain(keyRecord.id)).toBeNull();
+        expect(await KeyStore.instance.getInfo(keyRecord.id)).toBeNull();
+        expect(await KeyStore.instance.get(keyRecord.id, password)).toBeNull();
+
+        // Logging in again replaces the record.
+        await KeyStore.instance.put(new Key(Dummy.secrets[1]), password);
+        expect(Dummy.keyInfos()[1].equals(await KeyStore.instance.getInfo(keyRecord.id))).toBe(true);
+    });
+
     it('doesn\'t store same key twice', async () => {
         // first clear database
         await Dummy.Utils.deleteDummyKeyStore();
