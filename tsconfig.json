@@ -22,6 +22,7 @@
     "demos",
     "src/lib/QrScannerWorker.js",
     "src/lib/bitcoin/BitcoinJS.js",
+    "src/lib/polygon/EthersJS.js",
     "src/service-worker", // Service worker is checked with a separate tsconfig in src/service-worker
     "src/translations/index.js"
   ]
