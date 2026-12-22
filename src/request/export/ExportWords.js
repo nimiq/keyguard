@@ -61,7 +61,6 @@ class ExportWords extends Observable {
         // components
         this._wordsPasswordBox = new PasswordBox($wordsPasswordBox, {
             buttonI18nTag: 'passwordbox-show-words',
-            hideInput: !request.keyInfo.encrypted || !!this._key,
             minLength: request.keyInfo.hasPin ? Key.PIN_LENGTH : undefined,
         });
         this._recoveryWords = new RecoveryWords(this.$recoveryWords, false);
@@ -104,14 +103,14 @@ class ExportWords extends Observable {
     async _passwordSubmitted(password) {
         TopLevelApi.setLoading(true);
 
-        const passwordBuffer = password ? Utf8Tools.stringToUtf8ByteArray(password) : undefined;
+        const passwordBuffer = Utf8Tools.stringToUtf8ByteArray(password);
         /** @type {Key?} */
         let key = null;
         try {
             key = this._request.keyInfo.useLegacyStore
                 ? await AccountStore.instance.get(
                     this._request.keyInfo.defaultAddress.toUserFriendlyAddress(),
-                    /** @type {Uint8Array} */ (passwordBuffer),
+                    passwordBuffer,
                 )
                 : await KeyStore.instance.get(this._request.keyInfo.id, passwordBuffer);
         } catch (error) {
@@ -172,24 +171,16 @@ class ExportWords extends Observable {
 
     /**
      * Used to set the key if already decrypted elsewhere. This will disable the password requirement.
-     * Set to null to re-enable password requirement.
-     * @param {Key?} key
+     * @param {Key} key
      */
     setKey(key) {
+        if (!key) throw new Errors.KeyguardError('Missing key');
         this._key = key;
-        if (key) {
-            /* eslint-disable no-new */
-            new ProgressIndicator(this._$noRecoveryPage.querySelector('.progress-indicator'), 3, 1);
-            new ProgressIndicator(this._$recoveryWordsPage.querySelector('.progress-indicator'), 3, 2);
-            new ProgressIndicator(this._$validateWordsPage.querySelector('.progress-indicator'), 3, 3);
-            /* eslint-enable no-new */
-        } else {
-            /* eslint-disable no-new */
-            new ProgressIndicator(this._$noRecoveryPage.querySelector('.progress-indicator'), 4, 1);
-            new ProgressIndicator(this._$recoveryWordsPage.querySelector('.progress-indicator'), 4, 3);
-            new ProgressIndicator(this._$validateWordsPage.querySelector('.progress-indicator'), 4, 4);
-            /* eslint-enable no-new */
-        }
+        /* eslint-disable no-new */
+        new ProgressIndicator(this._$noRecoveryPage.querySelector('.progress-indicator'), 3, 1);
+        new ProgressIndicator(this._$recoveryWordsPage.querySelector('.progress-indicator'), 3, 2);
+        new ProgressIndicator(this._$validateWordsPage.querySelector('.progress-indicator'), 3, 3);
+        /* eslint-enable no-new */
     }
 }
 

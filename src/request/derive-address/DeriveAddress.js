@@ -25,26 +25,23 @@ class DeriveAddress {
         // Create components
 
         this._passwordBox = new PasswordBox($passwordBox, {
-            hideInput: !request.keyInfo.encrypted,
             buttonI18nTag: 'passwordbox-continue',
         });
 
         // Wire up logic
 
-        this._passwordBox.on(PasswordBox.Events.SUBMIT, /** @param {string|undefined} password */ password => {
+        this._passwordBox.on(PasswordBox.Events.SUBMIT, /** @param {string} password */ password => {
             this._onPasswordEntered(password);
         });
     } // constructor
 
     /**
-     * @param {string} [password]
+     * @param {string} password
      * @returns {Promise<void>}
      */
     async _onPasswordEntered(password) {
         TopLevelApi.setLoading(true);
-        const passwordBuffer = password && password.length > 0
-            ? Utf8Tools.stringToUtf8ByteArray(password)
-            : undefined;
+        const passwordBuffer = Utf8Tools.stringToUtf8ByteArray(password);
 
         /** @type {Key|null} */
         let key = null;

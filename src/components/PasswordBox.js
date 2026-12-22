@@ -8,7 +8,6 @@
 /**
  *  @typedef {{
  *      bgColor: string,
- *      hideInput: boolean,
  *      buttonI18nTag: string,
  *      minLength: number,
  *      showResetPassword: boolean,
@@ -24,7 +23,6 @@ class PasswordBox extends Observable {
     constructor($el, options = {}) {
         const defaults = {
             bgColor: 'light-blue',
-            hideInput: false,
             buttonI18nTag: 'passwordbox-confirm-tx',
             minLength: PasswordInput.DEFAULT_MIN_LENGTH,
             showResetPassword: false,
@@ -34,16 +32,14 @@ class PasswordBox extends Observable {
         super();
 
         /** @type {PasswordBoxOptions} */
-        this.options = Object.assign(defaults, options);
+        const completeOptions = Object.assign(defaults, options);
 
-        this.$el = PasswordBox._createElement($el, this.options);
-
-        this.$el.classList.toggle('hide-input', this.options.hideInput);
+        this.$el = PasswordBox._createElement($el, completeOptions);
 
         this._passwordInput = new PasswordInput(/** @type {HTMLElement} */(this.$el.querySelector('[password-input]')));
         this._passwordInput.on(PasswordInput.Events.VALID, isValid => this._onInputChangeValidity(isValid));
 
-        this.setMinLength(this.options.minLength);
+        this.setMinLength(completeOptions.minLength);
 
         this._isInputValid = false;
 
@@ -65,8 +61,7 @@ class PasswordBox extends Observable {
      */
     static _createElement($el, options) {
         $el = $el || document.createElement('form');
-        $el.classList.add('password-box', 'actionbox');
-        if (!options.hideInput) $el.classList.add(`nq-${options.bgColor}-bg`);
+        $el.classList.add('password-box', 'actionbox', `nq-${options.bgColor}-bg`);
 
         // To enable i18n validation with the dynamic nature of the password box's contents,
         // all possible i18n tags and texts have to be specified here in the below format to
@@ -118,10 +113,9 @@ class PasswordBox extends Observable {
         /* eslint-enable max-len */
 
         const submitButton = /** @type {HTMLButtonElement} */ ($el.querySelector('button.submit'));
-        submitButton.classList.add('nq-button', options.bgColor);
-        submitButton.classList.toggle('inverse', !options.hideInput);
+        submitButton.classList.add('nq-button', options.bgColor, 'inverse');
 
-        if (options.showSwapAuthorization && !options.hideInput) {
+        if (options.showSwapAuthorization) {
             $el.dataset.i18nSwapAuthorizationCaption = I18n.translatePhrase('passwordbox-swap-authorized');
             AnimationUtils.animate('show-swap-authorization', $el, undefined, () => {
                 options.showSwapAuthorization = false;
@@ -144,9 +138,7 @@ class PasswordBox extends Observable {
     }
 
     focus() {
-        if (!this.options.hideInput) {
-            this._passwordInput.focus();
-        }
+        this._passwordInput.focus();
     }
 
     reset() {
@@ -182,22 +174,10 @@ class PasswordBox extends Observable {
      */
     _onSubmit(event) {
         event.preventDefault();
-        if (!this.options.hideInput && !this._isInputValid) return;
+        if (!this._isInputValid) return;
 
-        const password = !this.options.hideInput ? this._passwordInput.text : undefined;
-        this.fire(PasswordBox.Events.SUBMIT, password);
+        this.fire(PasswordBox.Events.SUBMIT, this._passwordInput.text);
         this._passwordInput.reset();
-    }
-
-    /**
-     * @param {boolean} hidden
-     */
-    hideInput(hidden) {
-        this.options.hideInput = hidden;
-        this.$el.classList.toggle('hide-input', hidden);
-        this.$el.classList.toggle(`nq-${this.options.bgColor}-bg`, !hidden);
-        /** @type {HTMLElement} */
-        (this.$el.querySelector('button.submit')).classList.toggle('inverse', !hidden);
     }
 }
 

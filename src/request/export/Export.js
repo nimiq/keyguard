@@ -68,11 +68,11 @@ class Export {
             this._exportWordsHandler.run();
         });
 
-        // For a combined Login File + Recovery Words export, set the key on the other handler, if it has been unlocked.
+        // For a combined Login File + Recovery Words export, set the key or password on the other handler if unlocked.
         this._exportFileHandler.on(ExportFile.Events.KEY_CHANGED,
             key => this._exportWordsHandler.setKey(key));
         this._exportWordsHandler.on(ExportWords.Events.KEY_CHANGED,
-            (key, password) => this._exportFileHandler.setKey(key, password));
+            (key, password) => this._exportFileHandler.setPassword(password));
     }
 
     run() {

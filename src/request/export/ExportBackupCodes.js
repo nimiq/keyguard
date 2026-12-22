@@ -64,7 +64,6 @@ class ExportBackupCodes {
             this._pagesById[ExportBackupCodes.Pages.UNLOCK].querySelector('.password-box'));
         this._passwordBox = new PasswordBox($passwordBox, {
             buttonI18nTag: 'passwordbox-log-in',
-            hideInput: !request.keyInfo.encrypted,
             minLength: request.keyInfo.hasPin ? Key.PIN_LENGTH : undefined,
         });
         this._passwordBox.on(PasswordBox.Events.SUBMIT, this._generateCodes.bind(this));
@@ -198,14 +197,14 @@ class ExportBackupCodes {
     async _generateCodes(password) {
         TopLevelApi.setLoading(true);
 
-        const passwordBuffer = password ? Utf8Tools.stringToUtf8ByteArray(password) : undefined;
+        const passwordBuffer = Utf8Tools.stringToUtf8ByteArray(password);
         /** @type {Key?} */
         let key = null;
         try {
             key = this._request.keyInfo.useLegacyStore
                 ? await AccountStore.instance.get(
                     this._request.keyInfo.defaultAddress.toUserFriendlyAddress(),
-                    /** @type {Uint8Array} */ (passwordBuffer),
+                    passwordBuffer,
                 )
                 : await KeyStore.instance.get(this._request.keyInfo.id, passwordBuffer);
         } catch (error) {

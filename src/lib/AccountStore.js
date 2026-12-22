@@ -130,6 +130,7 @@ class AccountStore {
         /** @type {KeyRecord?} */
         const keyRecord = await this._get(id);
         if (!keyRecord) return null;
+        if (!password || !password.length) throw new Error('Password required');
 
         const secret = await Nimiq.Secret.fromEncrypted(new Nimiq.SerialBuffer(keyRecord.secret), password);
         return new Key(secret, { hasPin: keyRecord.hasPin });
@@ -142,7 +143,7 @@ class AccountStore {
     async getInfo(id) {
         const keyRecord = await this._get(id);
         if (!keyRecord) return null;
-        const keyInfo = KeyInfo.fromObject(keyRecord, KeyStore.isEncrypted(keyRecord), keyRecord.defaultAddress);
+        const keyInfo = KeyInfo.fromObject(keyRecord, keyRecord.defaultAddress);
         keyInfo.useLegacyStore = true;
         return keyInfo;
     }

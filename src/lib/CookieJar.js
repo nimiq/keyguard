@@ -173,10 +173,10 @@ class CookieJar { // eslint-disable-line no-unused-vars
             const type = /** @type {Nimiq.Secret.Type} */ (parseInt(key[0], 10));
             const hasPin = key[1] === '1';
             const id = key.substr(2);
-            return new KeyInfo(id, type, true, hasPin, new Uint8Array(20 /* Nimiq.Address.SERIALIZED_SIZE */));
-            // Cookies are only eaten during IframeApi.list(), in which the KeyInfo is
-            // converted into a KeyguardRequest.KeyInfoObject, losing the 'encrypted' status flag.
-            // Thus it does not matter what we pass to the KeyInfo constructor here for that flag.
+            return new KeyInfo(id, type, hasPin, new Uint8Array(20 /* Nimiq.Address.SERIALIZED_SIZE */));
+            // Cookies are only eaten during IFrameApi.hasKeys(), which only counts the keys, and IFrameApi.list(),
+            // in which the KeyInfo is converted into a KeyguardRequest.KeyInfoObject, losing the default address.
+            // Thus it does not matter what we pass to the KeyInfo constructor here for it.
         });
     }
 }

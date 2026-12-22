@@ -41,22 +41,21 @@ class CreateMultisigCommitments {
 
         const $passwordBox = /** @type {HTMLFormElement} */ ($page.querySelector('#password-box'));
         this._passwordBox = new PasswordBox($passwordBox, {
-            hideInput: !request.keyInfo.encrypted,
             buttonI18nTag: 'passwordbox-continue',
             minLength: request.keyInfo.hasPin ? Key.PIN_LENGTH : undefined,
         });
-        this._passwordBox.on(PasswordBox.Events.SUBMIT, /** @param {string|undefined} password */ password => {
+        this._passwordBox.on(PasswordBox.Events.SUBMIT, /** @param {string} password */ password => {
             this._onPasswordEntered(password);
         });
     }
 
     /**
-     * @param {string} [password]
+     * @param {string} password
      * @returns {Promise<void>}
      */
     async _onPasswordEntered(password) {
         TopLevelApi.setLoading(true);
-        const passwordBuffer = password ? Utf8Tools.stringToUtf8ByteArray(password) : undefined;
+        const passwordBuffer = Utf8Tools.stringToUtf8ByteArray(password);
 
         /** @type {Key|null} */
         let key = null;

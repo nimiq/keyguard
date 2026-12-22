@@ -122,7 +122,7 @@ class Import {
 
             // Set the encrypted secret of the Login File. Get it from the KeyStore, as re-encrypting is expensive.
             const keyRecord = await KeyStore.instance.getPlain(this._importedKeys.entropy.id);
-            if (!keyRecord || !KeyStore.isEncrypted(keyRecord)) {
+            if (!keyRecord) {
                 reject(new Errors.KeyguardError('Unexpected: key was not stored correctly'));
                 return;
             }
@@ -205,10 +205,7 @@ class Import {
      */
     async _storeKeysAndComputeResult(password, labels) {
         TopLevelApi.setLoading(true);
-        let encryptionKey = null;
-        if (password) {
-            encryptionKey = Utf8Tools.stringToUtf8ByteArray(password);
-        }
+        const encryptionKey = Utf8Tools.stringToUtf8ByteArray(password);
         try {
             if (this._importedKeys.entropy) {
                 const key = this._importedKeys.entropy;
@@ -218,7 +215,7 @@ class Import {
                 // Start encryption and storage of key in the background, which is quite expensive but luckily runs on a
                 // secondary thread, in parallel to the derivations on the main thread below, which are also expensive
                 // due to the involved mnemonicToSeed which runs a pbkdf2 on the main thread.
-                const keyStorePromise = KeyStore.instance.put(key, encryptionKey || undefined);
+                const keyStorePromise = KeyStore.instance.put(key, encryptionKey);
 
                 /** @type {{keyPath: string, address: Uint8Array}[]} */
                 const addresses = requestedKeyPaths.map(keyPath => ({
@@ -266,7 +263,7 @@ class Import {
             }
             if (this._importedKeys.privateKey) {
                 const key = this._importedKeys.privateKey;
-                const keyId = await KeyStore.instance.put(key, encryptionKey || undefined);
+                const keyId = await KeyStore.instance.put(key, encryptionKey);
                 const keyLabel = labels && labels.privateKey ? labels.privateKey : undefined;
 
                 this._importResult.push({

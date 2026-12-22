@@ -251,14 +251,6 @@
     pointer-events: none;
 }
 
-.page-footer > .loading-spinner {
-    position: absolute;
-    display: none;
-    color: white;
-    left: calc(50% - 3.375rem);
-    margin-top: 3rem; /* 2rem button margin + 1 rem to center */
-}
-
 .password-box .loading-spinner {
     position: absolute;
     display: none;
@@ -266,30 +258,11 @@
     bottom: calc(50% - 3.125rem);
 }
 
-.password-box.hide-input .loading-spinner {
-    bottom: 3rem;  /* 2rem button margin + 1 rem to center */
-}
-
-body.loading .password-box.hide-input button,
-body.loading .page-footer > .loading-spinner + button {
-    color:transparent;
-}
-
-.password-box.hide-input .loading-spinner {
-    color: white;
-}
-
 body.loading .password-box > *:not(.loading-spinner) {
     visibility: hidden
 }
 
-body.loading .page:target .password-box.hide-input > button {
-    visibility: visible;
-    z-index: 1;
-}
-
-body.loading .page:target .password-box > .loading-spinner,
-body.loading .page:target .page-footer > .loading-spinner {
+body.loading .page:target .password-box > .loading-spinner {
     display: flex;
     z-index: 1;
 }

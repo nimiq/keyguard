@@ -59,7 +59,6 @@ class ChangePassword {
         this._passwordGetter = new PasswordBox($passwordGetter, {
             buttonI18nTag: 'passwordbox-confirm',
             minLength: this._request.keyInfo.hasPin ? Key.PIN_LENGTH : undefined,
-            hideInput: !this._request.keyInfo.encrypted,
             showResetPassword: true,
         });
 
@@ -129,12 +128,12 @@ class ChangePassword {
     }
 
     /**
-     * Called when the user enters his old password (or just clicks 'continue') to unlock his account.
+     * Called when the user enters his old password to unlock his account.
      * @param {string} oldPassword
      */
     async _unlock(oldPassword) {
         TopLevelApi.setLoading(true);
-        const oldPasswordBytes = oldPassword ? Utf8Tools.stringToUtf8ByteArray(oldPassword) : undefined;
+        const oldPasswordBytes = Utf8Tools.stringToUtf8ByteArray(oldPassword);
         /** @type {Key?} */
         let key = null;
         try {
@@ -182,12 +181,12 @@ class ChangePassword {
      */
     async _commitChangeAndOfferLoginFile(newPassword) {
         TopLevelApi.setLoading(true);
-        const passwordBytes = newPassword ? Utf8Tools.stringToUtf8ByteArray(newPassword) : undefined;
+        const passwordBytes = Utf8Tools.stringToUtf8ByteArray(newPassword);
 
         await KeyStore.instance.put(this.key, passwordBytes);
 
-        if (this.key.secret instanceof Nimiq.PrivateKey || !passwordBytes) {
-            // Login File not available for legacy accounts or unencrypted entropies
+        if (this.key.secret instanceof Nimiq.PrivateKey) {
+            // Login File not available for legacy accounts
             this._resolve({ success: true });
             return;
         }

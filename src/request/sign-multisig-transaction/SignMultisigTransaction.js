@@ -45,7 +45,6 @@ class SignMultisigTransaction {
         // Set up password box.
         const $passwordBox = /** @type {HTMLFormElement} */ (document.querySelector('#password-box'));
         this._passwordBox = new PasswordBox($passwordBox, {
-            hideInput: !request.keyInfo.encrypted,
             buttonI18nTag: /* request.layout === SignMultisigTransactionApi.Layouts.CASHLINK
                 ? 'passwordbox-create-cashlink'
                 : */ 'passwordbox-confirm-tx',
@@ -54,7 +53,7 @@ class SignMultisigTransaction {
 
         this._passwordBox.on(
             PasswordBox.Events.SUBMIT,
-            /** @param {string} [password] */ password => {
+            /** @param {string} password */ password => {
                 this._onConfirm(request, resolve, reject, password);
             },
         );
@@ -68,13 +67,13 @@ class SignMultisigTransaction {
      * @param {Parsed<KeyguardRequest.SignMultisigTransactionRequest>} request
      * @param {SignMultisigTransaction.resolve} resolve
      * @param {reject} reject
-     * @param {string} [password]
+     * @param {string} password
      * @returns {Promise<void>}
      * @private
      */
     async _onConfirm(request, resolve, reject, password) {
         TopLevelApi.setLoading(true);
-        const passwordBuf = password ? Utf8Tools.stringToUtf8ByteArray(password) : undefined;
+        const passwordBuf = Utf8Tools.stringToUtf8ByteArray(password);
         /** @type {Key?} */
         let key = null;
         try {
