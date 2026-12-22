@@ -3,7 +3,6 @@ const sw = /** @type {Omit<ServiceWorkerGlobalScope, 'cookieStore'> & { cookieSt
     // eslint-disable-next-line no-restricted-globals
     /** @type {unknown} */ (self));
 
-/* eslint-disable no-restricted-globals */
 // const PRECACHE = 'v1';
 
 // A list of local resources we always want to be cached.

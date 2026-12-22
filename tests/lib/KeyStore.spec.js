@@ -2,11 +2,13 @@
 /* global Key */
 /* global KeyInfo */
 /* global KeyStore */
+/* global AccountStore */
+/* global BrowserDetection */
 /* global Dummy */
 
 describe('KeyStore', () => {
-    beforeEach(async () => await Dummy.Utils.createDummyKeyStore());
-    afterEach(async () => await Dummy.Utils.deleteDummyKeyStore());
+    beforeEach(async () => Dummy.Utils.createDummyKeyStore());
+    afterEach(async () => Dummy.Utils.deleteDummyKeyStore());
 
     it('is a singleton', () => {
         const instance1 = KeyStore.instance;
@@ -38,7 +40,7 @@ describe('KeyStore', () => {
             KeyStore.instance.get(Dummy.keyInfos()[1].id, Nimiq.BufferUtils.fromUtf8(Dummy.encryptionPassword)),
         ]);
 
-        for (let [i, key] of keys.entries()) {
+        for (const [i, key] of keys.entries()) {
             if (!key) throw new Error(`Key with id ${Dummy.keyInfos()[i].id} not found!`);
             const expected = Dummy.keyInfos()[i];
             expect(key.id).toEqual(expected.id);
@@ -89,6 +91,7 @@ describe('KeyStore', () => {
 
         // store each key without password, then update it to be stored with password
         const password = Nimiq.BufferUtils.fromUtf8(Dummy.encryptionPassword);
+        /* eslint-disable no-await-in-loop */
         for (const secret of Dummy.secrets) {
             const key = new Key(secret);
             for (const keyPassword of [undefined, password]) {
@@ -99,6 +102,7 @@ describe('KeyStore', () => {
                 expect(storedKey && storedKey.secret.toHex()).toBe(secret.toHex());
             }
         }
+        /* eslint-enable no-await-in-loop */
     });
 
     it('can migrate accounts', async () => {
@@ -142,8 +146,8 @@ describe('KeyStore', () => {
 
         spyOn(BrowserDetection, 'isIOS').and.returnValue(true);
 
-        let migrationCookieDeleted = false,
-            accountsCookieDeleted = false;
+        let migrationCookieDeleted = false;
+        let accountsCookieDeleted = false;
         spyOnProperty(document, 'cookie', 'set').and.callFake((/** @type {string} */ cookie) => {
             if (cookie.startsWith('migrate=')) {
                 migrationCookieDeleted = true;
@@ -201,7 +205,7 @@ describe('KeyStore', () => {
         currentKeys = await KeyStore.instance.list();
         expect(currentKeys.length).toBe(2);
 
-         // add key again with different password
+        // add key again with different password
         await KeyStore.instance.put(new Key(Dummy.secrets[0]), password2);
         currentKeys = await KeyStore.instance.list();
         expect(currentKeys.length).toBe(2);

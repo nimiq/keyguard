@@ -1,8 +1,11 @@
-describe('Utf8Tools', function() {
-    const ASCII_MESSAGE = "This message is very nice!";
-    const UTF8_MESSAGE = "Örölö dürülü ❤";
+/* global Nimiq */
+/* global Utf8Tools */
 
-    it('can encode and decode correctly', function() {
+describe('Utf8Tools', () => {
+    const ASCII_MESSAGE = 'This message is very nice!';
+    const UTF8_MESSAGE = 'Örölö dürülü ❤';
+
+    it('can encode and decode correctly', () => {
         const toolsEncodedAscii = Utf8Tools.stringToUtf8ByteArray(ASCII_MESSAGE);
         const nimiqEncodedAscii = Nimiq.BufferUtils.fromUtf8(ASCII_MESSAGE);
         expect(toolsEncodedAscii).toEqual(nimiqEncodedAscii);
@@ -12,24 +15,24 @@ describe('Utf8Tools', function() {
         expect(toolsDecodedUtf8).toEqual(UTF8_MESSAGE);
     });
 
-    it('can detect valid UTF-8 byte arrays', function() {
-        const toolsEncodedUtf8_1 = Utf8Tools.stringToUtf8ByteArray(ASCII_MESSAGE);
-        const toolsEncodedUtf8_2 = Utf8Tools.stringToUtf8ByteArray(UTF8_MESSAGE);
+    it('can detect valid UTF-8 byte arrays', () => {
+        const toolsEncodedUtf8A = Utf8Tools.stringToUtf8ByteArray(ASCII_MESSAGE);
+        const toolsEncodedUtf8B = Utf8Tools.stringToUtf8ByteArray(UTF8_MESSAGE);
 
-        const isValidUtf8_1 = Utf8Tools.isValidUtf8(toolsEncodedUtf8_1);
-        const isValidUtf8_2 = Utf8Tools.isValidUtf8(toolsEncodedUtf8_2);
-        expect(isValidUtf8_1).toBe(true);
-        expect(isValidUtf8_2).toBe(true);
+        const isValidUtf8A = Utf8Tools.isValidUtf8(toolsEncodedUtf8A);
+        const isValidUtf8B = Utf8Tools.isValidUtf8(toolsEncodedUtf8B);
+        expect(isValidUtf8A).toBe(true);
+        expect(isValidUtf8B).toBe(true);
 
-        const invalidUtf8_1 = toolsEncodedUtf8_2.slice(1); // Cut off first element
-        const invalidUtf8_2 = toolsEncodedUtf8_2.slice(0, toolsEncodedUtf8_2.length - 2); // Cut off last element
-        const isInvalidUtf8_1 = Utf8Tools.isValidUtf8(invalidUtf8_1);
-        const isInvalidUtf8_2 = Utf8Tools.isValidUtf8(invalidUtf8_2);
-        expect(isInvalidUtf8_1).toBe(false);
-        expect(isInvalidUtf8_2).toBe(false);
+        const invalidUtf8A = toolsEncodedUtf8B.slice(1); // Cut off first element
+        const invalidUtf8B = toolsEncodedUtf8B.slice(0, toolsEncodedUtf8B.length - 2); // Cut off last element
+        const isInvalidUtf8A = Utf8Tools.isValidUtf8(invalidUtf8A);
+        const isInvalidUtf8B = Utf8Tools.isValidUtf8(invalidUtf8B);
+        expect(isInvalidUtf8A).toBe(false);
+        expect(isInvalidUtf8B).toBe(false);
     });
 
-    it('can detect valid UTF-8 and decode correctly', function() {
+    it('can detect valid UTF-8 and decode correctly', () => {
         const vectors = [
             {
                 data: new Uint8Array([72, 101, 108, 108, 111, 32, 87, 111, 114, 108, 100, 33]),
@@ -42,8 +45,10 @@ describe('Utf8Tools', function() {
                 decoded: '48656c6c6f0020576f726c6421',
             },
             {
+                // eslint-disable-next-line max-len
                 data: new Uint8Array(Nimiq.BufferUtils.fromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgAAAAAAAAAAAAAAASoAAAA=')),
                 isValid: false,
+                // eslint-disable-next-line max-len
                 decoded: '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000012a000000',
             },
         ];

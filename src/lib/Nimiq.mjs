@@ -1,4 +1,6 @@
 // @ts-expect-error Cannot read types
+// Browsers need the file's relative path, as they resolve neither package names nor omitted extensions.
+// eslint-disable-next-line import/extensions, import/no-relative-packages
 import * as NimiqPoS from '../../node_modules/@nimiq/core/web/index.js';
 
 // Move any defined `Nimiq` global to `NimiqPoW`

@@ -5,7 +5,7 @@
 /* global Utf8Tools */
 /* global CONFIG */
 
-class RequestParser { // eslint-disable-line no-unused-vars
+class RequestParser {
     /**
      * @param {any} appName
      * @returns {string}

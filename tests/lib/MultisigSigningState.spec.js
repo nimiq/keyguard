@@ -158,7 +158,10 @@ describe('MultisigSigningState', () => {
 
         const changedCommitment = [
             signers[0],
-            { publicKey: publicKeys[1], commitments: [otherPairs[0].commitment, Nimiq.CommitmentPair.generate().commitment] },
+            {
+                publicKey: publicKeys[1],
+                commitments: [otherPairs[0].commitment, Nimiq.CommitmentPair.generate().commitment],
+            },
         ];
         expect(MultisigSigningState.hashSigningInputs(content, changedCommitment)).not.toEqual(hash);
 

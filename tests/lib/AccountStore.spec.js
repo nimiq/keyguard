@@ -1,3 +1,4 @@
+/* global Nimiq */
 /* global Dummy */
 /* global AccountStore */
 
@@ -40,20 +41,20 @@ describe('AccountStore', () => {
         expect(accountInfo.length).toBe(0);
     });
 
-    it('can be dropped', async function () {
+    it('can be dropped', async () => {
         await AccountStore.instance.drop();
         // database should not exist anymore
         const db = await AccountStore.instance['connect']();
         expect(db).toBeNull();
     });
 
-    it('can get a KeyInfo', async function() {
+    it('can get a KeyInfo', async () => {
         const keyInfo = await AccountStore.instance.getInfo('NQ71 CT4K 7R9R EHSB 7HY9 TSTP XNRQ L2RK 8U4U');
         if (!keyInfo) throw new Error('KeyInfo is falsy');
         expect(keyInfo.equals(Dummy.deprecatedAccount2KeyInfos()[0])).toBe(true);
     });
 
-    it('can get a Key', async function() {
+    it('can get a Key', async () => {
         const passwordBytes = Nimiq.BufferUtils.fromUtf8(Dummy.encryptionPassword);
         const key = await AccountStore.instance.get('NQ71 CT4K 7R9R EHSB 7HY9 TSTP XNRQ L2RK 8U4U', passwordBytes);
         if (!key) throw new Error('KeyInfo is falsy');

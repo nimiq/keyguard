@@ -1,8 +1,10 @@
+/* global Nimiq */
 /* global loadNimiq */
 /* global AccountStore */
 /* global Key */
 /* global KeyInfo */
 /* global KeyStore */
+/* global Constants */
 
 // Increase test timeout to reduce Travis failure rate
 jasmine.DEFAULT_TIMEOUT_INTERVAL = 10 * 1000; // 10 seconds
@@ -10,27 +12,31 @@ jasmine.DEFAULT_TIMEOUT_INTERVAL = 10 * 1000; // 10 seconds
 /**
  * @type {ReturnType<DummyData>}
  */
-let Dummy;
+let Dummy; // eslint-disable-line no-unused-vars
 
 beforeAll(async () => {
     await loadNimiq();
-    Dummy = DummyData();
+    Dummy = DummyData(); // eslint-disable-line no-use-before-define
 });
 
+// eslint-disable-next-line require-jsdoc
 function DummyData() {
-    /* To generate HEX arrays, you can use [...].map(n => '0x' + n.toString(16)) from a decimal array, and then remove the quotes. */
+    // To generate HEX arrays, you can use [...].map(n => '0x' + n.toString(16)) from a decimal array, and then remove
+    // the quotes.
 
     const keys = [
         // eslint-disable-next-line max-len
-        Uint8Array.from([ 0x50, 0x07, 0xdf, 0x4a, 0xb4, 0x57, 0x2d, 0x5c, 0x3a, 0x30, 0xbf, 0x71, 0x2b, 0xd6, 0x22, 0x37, 0x2e, 0x7a, 0x48, 0x0b, 0x6b, 0x08, 0x41, 0xf1, 0x73, 0x5c, 0x82, 0xaf, 0xf1, 0xb9, 0xa9, 0xb7 ]),
+        Uint8Array.from([0x50, 0x07, 0xdf, 0x4a, 0xb4, 0x57, 0x2d, 0x5c, 0x3a, 0x30, 0xbf, 0x71, 0x2b, 0xd6, 0x22, 0x37, 0x2e, 0x7a, 0x48, 0x0b, 0x6b, 0x08, 0x41, 0xf1, 0x73, 0x5c, 0x82, 0xaf, 0xf1, 0xb9, 0xa9, 0xb7]),
         // eslint-disable-next-line max-len
-        Uint8Array.from([ 0x68, 0x2d, 0xf0, 0x35, 0xc3, 0x0e, 0x8c, 0x55, 0xbd, 0xa4, 0xab, 0x51, 0x72, 0x13, 0x79, 0x2c, 0x2a, 0xf4, 0xb4, 0xe9, 0xc2, 0x3a, 0xc2, 0xcf, 0x11, 0xbd, 0x28, 0xb2, 0x37, 0xa6, 0x54, 0x4e ]),
+        Uint8Array.from([0x68, 0x2d, 0xf0, 0x35, 0xc3, 0x0e, 0x8c, 0x55, 0xbd, 0xa4, 0xab, 0x51, 0x72, 0x13, 0x79, 0x2c, 0x2a, 0xf4, 0xb4, 0xe9, 0xc2, 0x3a, 0xc2, 0xcf, 0x11, 0xbd, 0x28, 0xb2, 0x37, 0xa6, 0x54, 0x4e]),
     ];
 
-    const mnemonics = [
-        'exotic discover sport hamster index puppy trip blood illness gadget mass hour tray catch color genre draft merit strong aim yellow system plug year',
-        'habit hurdle aspect maid trip client walk nice fabric mountain tattoo flame quantum foil poem elder security joy hungry fabric casino spring eye scene',
-    ];
+    /* eslint-disable max-len */
+    // const mnemonics = [
+    //     'exotic discover sport hamster index puppy trip blood illness gadget mass hour tray catch color genre draft merit strong aim yellow system plug year',
+    //     'habit hurdle aspect maid trip client walk nice fabric mountain tattoo flame quantum foil poem elder security joy hungry fabric casino spring eye scene',
+    // ];
+    /* eslint-enable max-len */
 
     /** @type {[Nimiq.Entropy, Nimiq.PrivateKey]} */
     const secrets = [
@@ -40,33 +46,42 @@ function DummyData() {
 
     const encryptedKeys = [
         // eslint-disable-next-line max-len
-        Uint8Array.from([ 0x03, 0x08, 0x38, 0x8f, 0x65, 0x9f, 0x23, 0xfb, 0x80, 0x13, 0xd5, 0xef, 0x86, 0xdc, 0x4d, 0xdc, 0xd7, 0x13, 0xf4, 0x00, 0x34, 0x90, 0xe4, 0xc7, 0x9e, 0x78, 0x84, 0xa5, 0x5e, 0x21, 0x3a, 0xdb, 0x6a, 0xe1, 0x94, 0x48, 0xbd, 0x93, 0xed, 0xd1, 0x2b, 0xfd, 0x0e, 0x1f, 0x34, 0xd5, 0x4b, 0x38, 0x17, 0x4b, 0x8b, 0xf2, 0xd7, 0x4e, 0x1c, 0x10 ]),
+        Uint8Array.from([0x03, 0x08, 0x38, 0x8f, 0x65, 0x9f, 0x23, 0xfb, 0x80, 0x13, 0xd5, 0xef, 0x86, 0xdc, 0x4d, 0xdc, 0xd7, 0x13, 0xf4, 0x00, 0x34, 0x90, 0xe4, 0xc7, 0x9e, 0x78, 0x84, 0xa5, 0x5e, 0x21, 0x3a, 0xdb, 0x6a, 0xe1, 0x94, 0x48, 0xbd, 0x93, 0xed, 0xd1, 0x2b, 0xfd, 0x0e, 0x1f, 0x34, 0xd5, 0x4b, 0x38, 0x17, 0x4b, 0x8b, 0xf2, 0xd7, 0x4e, 0x1c, 0x10]),
         // eslint-disable-next-line max-len
-        Uint8Array.from([ 0x03, 0x08, 0x44, 0x88, 0xd9, 0xbd, 0x82, 0xf8, 0x7b, 0x88, 0x69, 0xc4, 0xde, 0x03, 0x19, 0xe2, 0xc3, 0x95, 0xd3, 0x7d, 0x57, 0x17, 0x5a, 0x34, 0x48, 0xd2, 0x4c, 0x0d, 0xa5, 0x3d, 0xe8, 0xb4, 0x1a, 0x41, 0x13, 0xa2, 0xdc, 0xae, 0x54, 0x03, 0x0d, 0xce, 0xaf, 0x2a, 0x59, 0x10, 0xf1, 0x71, 0x7b, 0x0b, 0x2a, 0x90, 0x05, 0x6f, 0xb3, 0x46 ]),
+        Uint8Array.from([0x03, 0x08, 0x44, 0x88, 0xd9, 0xbd, 0x82, 0xf8, 0x7b, 0x88, 0x69, 0xc4, 0xde, 0x03, 0x19, 0xe2, 0xc3, 0x95, 0xd3, 0x7d, 0x57, 0x17, 0x5a, 0x34, 0x48, 0xd2, 0x4c, 0x0d, 0xa5, 0x3d, 0xe8, 0xb4, 0x1a, 0x41, 0x13, 0xa2, 0xdc, 0xae, 0x54, 0x03, 0x0d, 0xce, 0xaf, 0x2a, 0x59, 0x10, 0xf1, 0x71, 0x7b, 0x0b, 0x2a, 0x90, 0x05, 0x6f, 0xb3, 0x46]),
     ];
 
     /** @type {string[]} */
     let __hashes = [];
+    /** @returns {string[]} */
     const hashes = () => {
-        return __hashes.length ? __hashes : (__hashes = secrets.map(secret => {
-            const input = secret instanceof Nimiq.Entropy
-                ? secret.serialize()
-                : Nimiq.PublicKey.derive(secret).toAddress().serialize();
+        if (!__hashes.length) {
+            __hashes = secrets.map(secret => {
+                const input = secret instanceof Nimiq.Entropy
+                    ? secret.serialize()
+                    : Nimiq.PublicKey.derive(secret).toAddress().serialize();
 
-            return Nimiq.BufferUtils.toBase64(Nimiq.Hash.computeBlake2b(input));
-        }));
+                return Nimiq.BufferUtils.toBase64(Nimiq.Hash.computeBlake2b(input));
+            });
+        }
+        return __hashes;
     };
 
     const encryptionPassword = 'password';
     const encryptionPassword2 = 'password2';
 
+    /** @returns {KeyInfo[]} */
     const keyInfos = () => [
         new KeyInfo(
             hashes()[0],
             Nimiq.Secret.Type.ENTROPY,
             false,
             false,
-            new Nimiq.Entropy(keys[0]).toExtendedPrivateKey().derivePath(Constants.DEFAULT_DERIVATION_PATH).toAddress().serialize(),
+            new Nimiq.Entropy(keys[0])
+                .toExtendedPrivateKey()
+                .derivePath(Constants.DEFAULT_DERIVATION_PATH)
+                .toAddress()
+                .serialize(),
         ),
         new KeyInfo(
             hashes()[1],
@@ -77,8 +92,10 @@ function DummyData() {
         ),
     ];
 
+    /** @returns {KeyInfo[]} */
     const cookieKeyInfos = () => keyInfos().map(x => new KeyInfo(x.id, x.type, true, x.hasPin, new Uint8Array(20)));
 
+    /** @returns {KeyguardRequest.KeyInfoObject[]} */
     const keyInfoObjects = () => keyInfos().map(x => ({
         id: x.id,
         type: x.type,
@@ -89,7 +106,7 @@ function DummyData() {
     _purposeIdBuf.writeUint32(Nimiq.Entropy.PURPOSE_ID);
     const _purposeIdArray = Array.from(_purposeIdBuf);
 
-    /** @type {() => KeyRecord[]} */
+    /** @returns {KeyRecord[]} */
     const keyRecords = () => [
         {
             id: hashes()[0],
@@ -124,9 +141,10 @@ function DummyData() {
     ];
 
     const deprecatedAccountRecords = [
-        Object.assign({}, deprecatedAccountInfos[0], { encryptedKeyPair: encryptedKeys[1] }),
+        { ...deprecatedAccountInfos[0], encryptedKeyPair: encryptedKeys[1] },
     ];
 
+    /** @returns {KeyguardRequest.LegacyKeyInfoObject[]} */
     const deprecatedAccount2KeyInfoObjects = () => [{
         id: hashes()[1],
         type: Nimiq.Secret.Type.PRIVATE_KEY,
@@ -137,22 +155,25 @@ function DummyData() {
         },
     }];
 
+    /** @returns {KeyInfo[]} */
     const deprecatedAccount2KeyInfos = () => {
-        const keyInfos = [
+        const legacyKeyInfos = [
             KeyInfo.fromObject(
                 deprecatedAccount2KeyInfoObjects()[0],
                 true,
                 deprecatedAccount2KeyInfoObjects()[0].legacyAccount.address,
             ),
         ];
-        keyInfos.forEach(ki => ki.useLegacyStore = true);
-        return keyInfos;
+        legacyKeyInfos.forEach(ki => { ki.useLegacyStore = true; });
+        return legacyKeyInfos;
     };
 
+    /** @returns {Key[]} */
     const deprecatedAccount2Keys = () => [
-        new Key(secrets[1], { hasPin: false })
+        new Key(secrets[1], { hasPin: false }),
     ];
 
+    // eslint-disable-next-line max-len
     const keyInfoCookieEncoded = '2071U/NKd5KzeimvyflGLYku6JfI9Mms2wGxWoCLmx9+0=#10LsYVUikGJA5z8p37+LqkH3EZ5opDz2zQRT1r8cGJ8dE=';
 
     /** @type {string} */
@@ -212,17 +233,15 @@ function DummyData() {
          * @param {string} dbName
          * @returns {Promise<void>}
          */
-        deleteDatabase: async dbName => {
-            return new Promise((resolve, reject) => {
-                const request = indexedDB.deleteDatabase(dbName);
-                request.onerror = () => { reject() };
-                request.onsuccess = () => { resolve() };
-                request.onblocked = () => {
-                    // wait for open connections to get closed
-                    setTimeout(() => reject(new Error('Can\'t delete database, there is still an open connection.')), 2000);
-                };
-            });
-        },
+        deleteDatabase: async dbName => new Promise((resolve, reject) => {
+            const request = indexedDB.deleteDatabase(dbName);
+            request.onerror = () => { reject(); };
+            request.onsuccess = () => { resolve(); };
+            request.onblocked = () => {
+                // wait for open connections to get closed
+                setTimeout(() => reject(new Error('Can\'t delete database, there is still an open connection.')), 2000);
+            };
+        }),
 
         /** @returns {Promise<void>} */
         deleteDummyAccountStore: async () => {

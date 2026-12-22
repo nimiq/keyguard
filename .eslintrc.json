@@ -68,5 +68,20 @@
       "requireParamDescription": false,
       "requireReturnDescription": false
     }]
-  }
+  },
+  // Overrides for the tests
+  "overrides": [{
+    "files": ["tests/**/*.js"],
+    "env": {
+      "jasmine": true
+    },
+    "parserOptions": {
+      // The tests only run in the test browsers, so they may use newer syntax than the app, such as BigInt literals.
+      "ecmaVersion": 2020
+    },
+    "rules": {
+      // Specs call private methods like KeyStore.instance['connect'](), which TypeScript allows only with brackets.
+      "dot-notation": ["off"]
+    }
+  }]
 }

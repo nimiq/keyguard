@@ -14,7 +14,8 @@
     "types/*",
     "src/**/*.js",
     "src/**/*.mjs",
-    "tests/**/*.js"
+    "tests/**/*.js",
+    "tests/**/*.mjs"
   ],
   "exclude": [
     "node_modules",
