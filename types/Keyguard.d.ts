@@ -11,6 +11,7 @@ interface Window {
     KeyStore: any
     TRANSLATIONS: dict
     NIMIQ_IQONS_SVG_PATH?: string
+    preloadNimiqCryptoWorker: () => Promise<void>
 }
 
 type AccountType = string
